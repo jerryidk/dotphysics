@@ -35,6 +35,6 @@ export default class Slope extends Sim {
     arrow(c, X(q), Y(p), X(q) + a * k, Y(p) - b * k, W, '#fff'); arrow(c, X(q), Y(p), X(q) + b * k, Y(p) + a * k, W);
     const m = Math.hypot(a, b); if (m > .25) { lab(X(q) + a * k + a / m * 34, Y(p) - b * k - b / m * 16, 'uphill'); lab(X(q) + b * k + b / m * 26, Y(p) + a * k + a / m * 16, 'flow'); }
     dot(c, X(q), Y(p), clamp(u * .1, 9, 20), { lx: m ? b / m : 0, ly: m ? a / m : 0, blink: this.t % 4 > 3.85 }); c.restore();
-    text(c, 'q', w - 12, cy + 14, { size: 16 }); text(c, 'p', cx + 12, top + 12, { size: 16 });
+    for (const [s, x, y, k] of [['position q', 6, cy + 14, 72], ['momentum p', cx + 6, top + 11, 88]]) { c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.roundRect(x, y - 9, k, 18, 9); c.fill(); text(c, s, x + k / 2, y, { size: 13 }); }
   }
 }

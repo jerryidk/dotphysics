@@ -23,7 +23,7 @@ const NM0 = 420, NM1 = 670;
 export default class Box extends Sim {
   static defaults = { size: 6.4 };
   static controls = {
-    size: { type: 'range', label: 'Width of the box', min: 3.4, max: 8.6, step: .05, fmt: v => `${v.toFixed(1)} nm` },
+    size: { type: 'range', label: 'Width of the crystal', min: 3.4, max: 8.6, step: .05, fmt: v => `${v.toFixed(1)} nm` },
   };
   init() { this.t = 0; this.phase = 0; }
   step(dt) { this.t += dt; this.phase += dt * 26 / this.p.size; }
@@ -52,9 +52,11 @@ export default class Box extends Sim {
     c.globalAlpha = 1;
     dot(c, cx, cy, Math.min(26, r * .36), { lx: Math.sin(this.phase * .7), blink: this.t % 4 > 3.85 });
 
-    // The two energy rungs, with the gap to scale.
+    // The two energy levels, with the gap to scale.
     const x0 = w * .74, x1 = w * .93, base = cy + R, gap = lerp(R * .7, R * 1.95, clamp((energy(this.p.size / 2) - 1.88) / .98, 0, 1));
     c.fillStyle = INK; c.fillRect(x0, base - 3, x1 - x0, 6); c.fillRect(x0, base - gap - 3, x1 - x0, 6);
+    const small = { size: h < 380 ? 12 : 14, align: 'right' };
+    text(c, 'level 2', x0 - 6, base - gap, small); text(c, 'level 1', x0 - 6, base, small);
     const u = (this.t * .55) % 1, xm = (x0 + x1) / 2, y = u < .5 ? base - gap : lerp(base - gap, base, Math.min(1, (u - .5) * 4) ** 2);
     dot(c, xm, y - 13, 11, { ly: 1 });
     if (u > .72) {

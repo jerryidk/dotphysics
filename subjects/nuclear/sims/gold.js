@@ -26,13 +26,13 @@ export default class Gold extends Sim {
   static controls = {
     fire: { type: 'action', label: 'Fire one alpha' },
     stream: { type: 'toggle', label: 'Fire without stopping' },
-    speck: { type: 'toggle', label: 'Squeeze the charge into a speck' },
-    b: { type: 'range', label: 'Aim, off the centre line', min: -100, max: 100, step: 1, fmt: v => `${v} fm` },
+    speck: { type: 'toggle', label: 'Squeeze the charge into a nucleus' },
+    b: { type: 'range', label: 'Aim: distance off centre', min: -100, max: 100, step: 1, fmt: v => `${v} fm` },
     E: { type: 'range', label: 'Energy of the alpha', min: 3, max: 9, step: .1, fmt: v => `${v.toFixed(1)} MeV` },
   };
   init() { this.t = 0; this.clear(); }
   clear() { this.old = []; this.live = []; this.fired = this.back = 0; this.last = null; }
-  changed(c) { if (c.speck || c.E) this.clear(); }
+  changed(c) { if (c.speck || c.E || c.stream) this.clear(); }
   begin() { this.clear(); }
   get busy() { return this.live.length > 0 && !this.p.stream; }
   warm() { for (let i = 0; i < 45; i++) this.old.push(this.shot(this.random())); }
@@ -59,7 +59,7 @@ export default class Gold extends Sim {
     c.strokeStyle = INK; c.lineJoin = c.lineCap = 'round'; c.lineWidth = 2; c.globalAlpha = .38; c.beginPath();
     for (const q of this.old) up(q).forEach(([u, v], i) => (i ? c.lineTo(X(u), Y(v)) : c.moveTo(X(u), Y(v))));
     c.stroke(); c.globalAlpha = 1;
-    if (speck) { disc(c, x, y, Math.max(NUCLEUS * s * 2.6, 16), PALE); disc(c, x, y, Math.max(NUCLEUS * s, 5)); }
+    if (speck) disc(c, x, y, Math.max(NUCLEUS * s, 5));
     const r = clamp(13 * s, 9, 18);
     for (const q of this.live) {
       const i = Math.floor(q.at); c.lineWidth = 3; c.beginPath(); for (let j = 0; j <= i; j++) c.lineTo(X(up(q)[j][0]), Y(up(q)[j][1])); c.stroke();
@@ -68,9 +68,11 @@ export default class Gold extends Sim {
     if (!stream && speck && !this.live.length) {
       c.lineWidth = 2; c.setLineDash([2, 8]); c.beginPath(); c.moveTo(r * 3, Y(b)); c.lineTo(x, Y(b)); c.moveTo(r, y); c.lineTo(x, y); c.stroke(); c.setLineDash([]);
       dot(c, r * 1.8, Y(b), r, { lx: 1, blink: this.t % 4 > 3.85 });
+      text(c, b ? `alpha, ${Math.abs(b)} fm off centre` : 'alpha, aimed at the centre', r * 3 + 4, Y(b) + (b < 0 ? 13 : -13), { size: 13, align: 'left' });
     }
     const bar = 50 * s, bx = w - 18 - bar, by = h - 16; c.fillStyle = INK; c.fillRect(bx, by, bar, 3); text(c, '50 fm', bx + bar / 2, by - 13, { size: 13 });
-    if (speck) text(c, h < 380 ? 'gold nucleus' : 'gold nucleus, true to scale', x + Math.max(20, 24 * s), y, { size: 13, align: 'left' });
-    else { c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(8, h - 31, 250, 24); text(c, 'Inside a gold atom, charge spread thin', 14, h - 18, { size: 13, align: 'left' }); }
+    if (speck) { text(c, h < 380 ? 'gold nucleus' : 'gold nucleus, true to scale', x + Math.max(12, 12 * s), y, { size: 13, align: 'left' });
+    if (speck && stream && h > 300) text(c, 'alphas come from here →', 12, h - 12, { size: 13, align: 'left' });
+    } else { c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(8, h - 31, 262, 24); text(c, 'inside a gold atom, charge spread thin', 14, h - 18, { size: 13, align: 'left' }); }
   }
 }

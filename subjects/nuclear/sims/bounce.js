@@ -42,15 +42,17 @@ export default class Bounce extends Sim {
   metrics() { return { ...this.p, A: this.A, E: this.E, hits: this.hits, thermal: this.E < THERMAL }; }
   readout() { return [['Collisions', String(this.hits)], ['Energy', volts(this.E)]]; }
   draw(c, w, h) {
-    const top = headroom(h), H = h - top, sx = w - clamp(w * .2, 78, 130), s = Math.min(sx * .16, H * .24), X = x => sx * .5 + (x - this.cam[0]) * s, Y = y => top + H * .5 + (y - this.cam[1]) * s, R = clamp(8 * Math.cbrt(this.A), 8, 46) * (h < 380 ? .62 : 1), r = 8 * (h < 380 ? .9 : 1.15);
-    c.save(); c.beginPath(); c.rect(0, top - (h < 380 ? 2 : 10), sx, H + 10); c.clip();
+    const top = headroom(h), H = h - top, sx = w - clamp(w * .2, 94, 130), s = Math.min(sx * .16, H * .24), X = x => sx * .5 + (x - this.cam[0]) * s, Y = y => top + H * .5 + (y - this.cam[1]) * s, R = clamp(8 * Math.cbrt(this.A), 13, 46) * (h < 380 ? .62 : 1), r = 8 * (h < 380 ? .9 : 1.15);
+    c.save(); c.beginPath(); c.rect(0, top - (h < 380 ? 2 : 10), sx, H - 18); c.clip();
+    if (!this.on && this.path.length === 1) for (const [x, y] of [[Math.cos(this.dir), Math.sin(this.dir)], [-1, 1], [1.9, .7], [-1.5, -.6], [2.4, -1.1], [.6, 1.7]]) disc(c, X(x), Y(y), R, PALE);
     this.path.slice(1).forEach(([x, y], i, a) => { const age = (a.length - i) / 60; c.globalAlpha = clamp(1.1 - age * 1.3, .15, 1); disc(c, X(x), Y(y), R, PALE); }); c.globalAlpha = 1;
     c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); for (const [x, y] of this.path) c.lineTo(X(x), Y(y)); const [hx, hy] = this.head(); c.lineTo(X(hx), Y(hy)); c.stroke();
     if (this.path.length > 1 && this.on && this.u < .4) { const [x, y] = this.path.at(-1); c.strokeStyle = '#fff'; c.lineWidth = 5 * (1 - this.u / .4); c.beginPath(); c.arc(X(x), Y(y), R + 4 + this.u * 40, 0, 7); c.stroke(); }
     dot(c, X(hx), Y(hy), r * 1.6, { lx: Math.cos(this.dir), ly: Math.sin(this.dir), blink: this.t % 4 > 3.85 }); c.restore();
+    text(c, `black: neutron, pale: ${TARGETS[this.p.mat][0]} nuclei`, 10, h - 10, { size: 13, align: 'left' });
     // The energy column.
     const y0 = top + 12, y1 = h - 24, bw = clamp(w * .06, 22, 40), bx = w - bw - 14, YE = E => lerp(y1, y0, clamp(Math.log(E / THERMAL) / Math.log(FAST / THERMAL), 0, 1));
     c.fillStyle = PALE; c.fillRect(bx, y0, bw, y1 - y0); c.fillStyle = INK; c.fillRect(bx, YE(this.E), bw, y1 - YE(this.E) + 3);
-    for (const [E, name] of [[FAST, '2 MeV'], [1e3, '1 keV'], [1, '1 eV']]) text(c, name, bx - 6, YE(E) + (E === FAST ? 4 : 0), { size: 13, align: 'right' }); text(c, 'as slow as the gas', w - 14, h - 10, { size: 13, align: 'right' });
+    for (const [E, name] of [[FAST, '2 MeV'], [1e3, '1 keV'], [1, '1 eV']]) text(c, name, bx - 6, YE(E) + (E === FAST ? 4 : 0), { size: 13, align: 'right' }); text(c, 'thermal, 0.025 eV', w - 14, h - 10, { size: 13, align: 'right' });
   }
 }

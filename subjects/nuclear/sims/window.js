@@ -22,7 +22,7 @@ export default class Window extends Sim {
   get b() { return this.p.heavy ? PN : PP; }
   changed() { this.rel = rate(this.p.T, this.b) / rate(SUN, this.b); }
   metrics() { const { T, E } = this.p, kT = KB * T * 1e6, E0 = peak(T, this.b), tau = 3 * E0 / kT; return { T, E, kT, E0, tau, n: (tau - 2) / 3, rel: this.rel, f: E / kT + this.b / Math.sqrt(E) }; }
-  readout() { const r = this.rel; return [['Energy of Dot', `${this.p.E.toFixed(1)} keV`], ['Burns', `${r < .095 ? `10${sup(Math.round(Math.log10(r)))}` : r < 10 ? r.toFixed(1) : r.toFixed(0)}× the Sun`]]; }
+  readout() { const r = this.rel; return [['Collision energy', `${this.p.E.toFixed(1)} keV`], ['Fusion rate', `${r < .095 ? `10${sup(Math.round(Math.log10(r)))}` : r < 10 ? r.toFixed(1) : r.toFixed(0)}× the Sun’s`]]; }
   geo(w, h) { const top = headroom(h); return { top, x0: w * .05, x1: w * .95, base: h - 28, hh: (h - 28 - top) * .86, max: this.p.heavy ? 90 : 25 }; }
   drag(px, py, w, h) { const g = this.geo(w, h); this.set({ E: Math.round(clamp((px - g.x0) / (g.x1 - g.x0) * g.max, .2, 25) * 20) / 20 }); }
   draw(c, w, h) {
@@ -30,8 +30,8 @@ export default class Window extends Sim {
     c.fillStyle = PALE; c.beginPath(); c.moveTo(X(0), base); for (let i = 0; i <= 200; i++) c.lineTo(X(max * i / 200), base - hh * Math.exp(-max * i / 200 / m.kT)); c.lineTo(X(max), base); c.fill();
     c.fillStyle = INK; c.beginPath(); c.moveTo(X(0), base); for (let i = 1; i <= 240; i++) c.lineTo(X(max * i / 240), base - hh * .72 * f(max * i / 240)); c.lineTo(X(max), base); c.fill(); c.fillRect(x0, base, x1 - x0, 3);
     c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); for (let i = 1; i <= 200; i++) { const E = max * i / 200; c.lineTo(X(E), base - 2 - hh * .95 * Math.exp(b / Math.sqrt(max) - b / Math.sqrt(E))); } c.stroke();
-    text(c, 'how many', X(m.kT * .9) + 8, base - hh * .93, { size: 14, align: 'left' }); text(c, 'chance to tunnel', x1 - 4, base - hh * 1.02 - (small ? 3 : 8), { size: 14, align: 'right' });
-    text(c, small ? 'fusing' : 'how many fuse', X(m.E0), base - hh * .2, { size: 14, fill: '#fff' });
+    text(c, 'collisions', X(m.kT * .9) + 8, small ? base - hh * 1.02 - 3 : base - hh * .93, { size: 14, align: 'left' }); text(c, 'chance to tunnel', x1 - 4, base - hh * 1.02 - (small ? 3 : 8), { size: 14, align: 'right' });
+    text(c, 'fusions', X(m.E0), base - hh * .2, { size: 14, fill: '#fff' });
     for (const v of [0, 1, 2, 3, 4, 5].map(k => k * max / 5)) text(c, v === max ? `${v} keV` : String(v), Math.min(X(v), w - 30), base + 15, { size: 13 });
     const y = base - hh * .72 * f(this.p.E), r = clamp(hh * .06, 9, 17); dot(c, X(this.p.E), y - r, r, { lx: clamp((m.E0 - this.p.E) / 3, -1, 1), blink: this.t % 4 > 3.85 });
   }

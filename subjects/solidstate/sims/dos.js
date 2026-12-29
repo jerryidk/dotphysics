@@ -34,7 +34,8 @@ export default class Dos extends Sim {
     if (t < 1e-6) { c.save(); c.beginPath(); c.rect(0, Y(m.EF), w, h); c.clip(); shape(() => 1, INK); c.restore(); } else shape(E => occupied(E, this.mu, t), INK);
     c.strokeStyle = INK; c.lineWidth = 5; c.lineCap = 'round'; for (const s of [-1, 1]) { c.beginPath(); for (let i = 0; i <= 80; i++) { const E = TOP * (i / 80) ** 2; c.lineTo(x + s * W(E), Y(E)); } c.stroke(); } c.lineCap = 'butt';
     c.setLineDash([3, 7]); c.lineWidth = 2.5; c.beginPath(); c.moveTo(12, Y(m.EF)); c.lineTo(x - W(m.EF) - 8, Y(m.EF)); c.stroke(); c.setLineDash([]);
-    text(c, 'surface', 14, Y(m.EF) - 13, { align: 'left', size: 14 });
+    text(c, 'E', 14, Y(m.EF) - 13, { align: 'left', size: 16 }); text(c, 'F', 24, Y(m.EF) - 9, { align: 'left', size: 11 });
+    text(c, 'height: energy', w - (h < 380 ? 6 : 44), base - 20, { size: 13, align: 'right' }); text(c, 'width: states', w - (h < 380 ? 36 : 44), base - (h < 380 ? 3 : 4), { size: 13, align: 'right' });
     for (const E of [0, 5, 10, 15]) { c.fillStyle = INK; c.fillRect(w - 14, Y(E) - 1, 14, 2); text(c, E === 15 ? '15 eV' : String(E), w - 19, Y(E), { size: 13, align: 'right' }); }
     const r = clamp(u * 1.1, 9, 24), bob = Math.sin(this.t * 1.6) * u * .12; dot(c, x + half * .12, Y(this.mu) - r * .75 + bob, r, { ly: -.3, lx: -.4, fill: '#fff', eye: INK, blink: this.t % 4 > 3.85 });
   }

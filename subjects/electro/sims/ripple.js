@@ -24,13 +24,14 @@ export default class Ripple extends Sim {
     flick: { type: 'action', label: 'Shake once' },
     run: { type: 'toggle', label: 'Keep shaking' },
     link: { type: 'toggle', label: 'Changing electric fields make magnetic fields' },
-    amp: { type: 'range', label: 'How hard Dot shakes', min: .3, max: 1, step: .05, fmt: v => `${Math.round(v * 100)}%` },
-    f: { type: 'range', label: 'How fast Dot shakes', min: .2, max: .8, step: .05, fmt: v => `${Math.round(v * 1000)} million per s` },
-    eps: { type: 'range', label: 'Response of the material', min: 1, max: 4, step: .05, fmt: v => (v === 1 ? 'empty space' : `${v.toFixed(2)}× empty space`) },
+    amp: { type: 'range', label: 'How hard the charge shakes', min: .3, max: 1, step: .05, fmt: v => `${Math.round(v * 100)}%` },
+    f: { type: 'range', label: 'How fast the charge shakes', min: .2, max: .8, step: .05, fmt: v => `${Math.round(v * 1000)} million per s` },
+    eps: { type: 'range', label: 'Response to the electric field', min: 1, max: 4, step: .05, fmt: v => (v === 1 ? 'empty space' : `${v.toFixed(2)}× empty space`) },
   };
   init() { this.clock = 0; this.tries = this.moves = 0; this.reset(); }
   reset() { this.line = new Line(this.p.eps, this.p.link); this.acc = 0; this.going = this.p.run; this.start = this.p.run ? 0 : null; this.arrived = null; }
-  changed(c) { if (c.f || c.amp) this.moves++; if (c.link || c.eps || c.run || ((c.f || c.amp) && !this.p.run)) this.reset(); }
+  /** A lesson shows the wave once it has reached the receiver. The learner's own switch starts it from nothing. */
+  changed(c) { if (c.f || c.amp) this.moves++; if (c.link || c.eps || c.run || ((c.f || c.amp) && !this.p.run)) this.reset(); if (c.run && this.p.run && !this.enabled?.includes('run')) this.step(3); }
   begin(c) { this.tries = this.moves = 0; this.reset(); }
   get busy() { return this.going && !this.p.run; }
   warm() { this.set({ run: true }); }
@@ -56,7 +57,7 @@ export default class Ripple extends Sim {
     const r = clamp(H * .075, 12, 26), sw = this.going && this.start !== null && (this.p.run || this.line.n * NS * this.p.f < 1) ? Math.sin(TAU * this.p.f * this.line.n * NS) * this.p.amp : 0;
     dot(c, X(SRC), y - sw * A * .5, r, { lx: 1, ly: -sw, blink: this.clock % 4 > 3.85 });
     const on = Math.abs(e[DET]) > .06, dx = X(DET); c.fillStyle = INK; c.fillRect(dx - 3, y - A, 6, 2 * A); disc(c, dx, y - A - r * .5, r * .8); disc(c, dx, y - A - r * .5, r * .52, on ? '#fff' : PALE);
-    text(c, 'receiver, 3 m away', Math.min(dx, w - 72), h - 14, { size: 13 });
-    text(c, 'dark: electric', X(SRC) - r, h - 14, { size: 13, align: 'left' }); if (w > 480) text(c, 'white: magnetic', X(SRC) - r + 110, h - 14, { size: 13, align: 'left' });
+    const small = { size: w < 500 ? 12 : 14, align: 'left' }, gap = w < 500 ? 96 : 130;
+    text(c, 'receiver, 3 m away', w - 10, h - 12, { ...small, align: 'right' }); text(c, 'dark: electric', 10, h - 12, small); text(c, 'white: magnetic', 10 + gap, h - 12, small);
   }
 }

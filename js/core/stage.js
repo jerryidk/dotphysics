@@ -22,8 +22,8 @@ export class Stage {
   canDrag() { return !!this.sim?.drag && !!this.sim.enabled?.some(k => this.sim.constructor.controls[k].type === 'range'); }
   /** Which controls the learner may use right now. */
   enable(keys) { if (this.sim) this.sim.enabled = keys; this.canvas.classList.toggle('drag', this.canDrag()); }
-  load(Sim, params, color, show) {
-    if (!(this.sim instanceof Sim)) this.sim = new Sim(params); else if (params) this.sim.set(params);
+  load(Sim, params, color, show, fresh = false) {
+    if (fresh || !(this.sim instanceof Sim)) this.sim = new Sim(params); else if (params) this.sim.set(params);
     this.sim.show = show;
     this.host.style.background = color;
   }

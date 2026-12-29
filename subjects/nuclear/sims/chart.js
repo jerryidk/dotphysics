@@ -17,7 +17,7 @@ export function next(Z, N) {
   let to = 0; for (let k = 1; k < 60 && !to; k++) { const up = isStable(Z + k, N - k), down = isStable(Z - k, N + k); if (up && down) to = semf(A, Z + 1) > semf(A, Z - 1) ? 1 : -1; else if (up) to = 1; else if (down) to = -1; }
   return to > 0 ? 'm' : 'p';
 }
-const MOVE = { m: [1, -1], p: [-1, 1], a: [-2, -2] }, SAY = { m: 'β⁻: a neutron became a proton', p: 'β⁺ or capture: a proton became a neutron', a: 'α: two protons and two neutrons left' };
+const MOVE = { m: [1, -1], p: [-1, 1], a: [-2, -2] }, SAY = { m: 'β⁻: a neutron became a proton', p: 'β⁺ or capture: a proton became a neutron', a: 'α: 2 protons and 2 neutrons flew out' };
 const ZM = 100, NM = 160;
 
 export default class Chart extends Sim {
@@ -43,7 +43,7 @@ export default class Chart extends Sim {
     if (!next(this.p.Z, this.p.N)) this.going = false;
   }
   metrics() { const { Z, N } = this.p; return { Z, N, A: Z + N, stable: isStable(Z, N), steps: this.trail.length, ...this.n, done: this.trail.length > 0 && !this.going && isStable(Z, N) }; }
-  readout() { const { Z, N } = this.p; return [['Nucleus', `${ELEMENTS[Z]}-${Z + N}`], ['It is', LONG.some(([z, A]) => z === Z && A === Z + N) ? 'nearly stable' : isStable(Z, N) ? 'stable' : holds(Z, N) ? 'unstable' : 'too lopsided']]; }
+  readout() { const { Z, N } = this.p; return [['Nucleus', `${ELEMENTS[Z]}-${Z + N}`], ['It is', LONG.some(([z, A]) => z === Z && A === Z + N) ? 'nearly stable' : isStable(Z, N) ? 'stable' : holds(Z, N) ? 'unstable' : 'not bound']]; }
   geo(w, h) { const top = headroom(h) + 2, x0 = 34, y0 = h - 24; return { x0, y0, a: (w - x0 - 14) / NM, b: (y0 - top) / ZM }; }
   drag(px, py, w, h) { if (this.going) return; const g = this.geo(w, h); this.set({ N: Math.round(clamp((px - g.x0) / g.a, 6, 152)), Z: Math.round(clamp((g.y0 - py) / g.b, 6, 98)) }); }
   draw(c, w, h) {
@@ -52,7 +52,7 @@ export default class Chart extends Sim {
     c.strokeStyle = INK; c.lineWidth = 2; c.lineCap = 'round'; c.setLineDash([2, 7]); c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(96), Y(96)); c.stroke(); c.setLineDash([]);
     c.fillStyle = INK; for (const [z, As] of STABLE) for (const A of As) c.fillRect(X(A - z) - a / 2, Y(z) - b / 2, Math.max(a, 2), Math.max(b, 2));
     c.fillRect(x0, y0, w - x0 - 14, 2); c.fillRect(x0 - 2, Y(ZM), 2, y0 - Y(ZM) + 2);
-    text(c, 'equal numbers', X(66) - 10, Y(80), { size: 13, align: 'right' }); text(c, 'neutrons', w - 16, y0 + 13, { size: 13, align: 'right' }); text(c, 'protons', x0 + 8, Y(ZM) + 8, { size: 13, align: 'left' });
+    const q = h < 260 ? 62 : 80; text(c, 'equal numbers', X(q) - 14, Y(q), { size: 13, align: 'right' }); text(c, 'stable', X(112), Y(h < 260 ? 61 : 65), { size: 13 }); text(c, 'neutrons', w - 16, y0 + 13, { size: 13, align: 'right' }); text(c, 'protons', x0 + 8, Y(ZM) + 8, { size: 13, align: 'left' });
     for (const n of [50, 100]) { text(c, String(n), X(n), y0 + 13, { size: 13 }); text(c, String(n), x0 - 6, Y(n) + (n === 100 ? 6 : 0), { size: 13, align: 'right' }); }
     if (this.trail.length) { c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath(); [...this.trail, [Z, N]].forEach(([z, n]) => c.lineTo(X(n), Y(z))); c.stroke(); }
     if (h > 380) this.zoom(c, w - 16, y0 - 38, Math.min(w, h) * .046);

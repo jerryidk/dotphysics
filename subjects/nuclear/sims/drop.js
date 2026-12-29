@@ -3,7 +3,7 @@ import { ELEMENTS, floorZ, semf, terms } from './data.js';
 
 /** The five terms of the mass formula per nucleon, as a staircase from the volume term down. */
 export const bestZ = A => { const z = floorZ(A); let b = 1; for (let Z = Math.max(1, Math.floor(z) - 2); Z <= z + 3; Z++) if (semf(A, Z) > semf(A, b) || b === 1) b = Z; return b; };
-const NAMES = { v: ['volume', 'Volume'], s: ['surface', 'Surface'], c: ['charge', 'Charge'], a: ['asymmetry', 'Asymmetry'], p: ['pairing', 'Pairing'] };
+const NAMES = { v: ['volume', 'Volume'], s: ['surface', 'Surface'], c: ['charge', 'Charge'], a: ['asymm.', 'Asymmetry'], p: ['pairing', 'Pairing'] };
 
 export default class Drop extends Sim {
   static defaults = { A: 40 };
@@ -23,9 +23,9 @@ export default class Drop extends Sim {
       c.fillStyle = INK; c.globalAlpha = .5; c.fillRect(X(i) + bw - k, b - 1, 2 * k, 2); c.globalAlpha = 1;
       const s = `${v < -.005 ? '−' : key === 'v' || v < .005 ? '' : '+'}${Math.abs(v).toFixed(1)}`;
       if (key === 'v') text(c, s, X(i) + bw / 2, a - 20 > b ? b + 18 : b - 10, { size: 15, fill: '#fff' }); else text(c, s, X(i) + bw / 2, Math.max(a, b) + 14, { size: 14 });
-      text(c, w < 480 ? NAMES[key][0].slice(0, 7) + (NAMES[key][0].length > 7 ? '.' : '') : NAMES[key][1], X(i) + bw / 2, y1 + 17, { size: w < 480 ? 13 : 14 });
+      text(c, NAMES[key][w < 480 ? 0 : 1], X(i) + bw / 2, y1 + 17, { size: w < 480 ? 13 : 14 });
     });
-    c.fillStyle = INK; c.fillRect(X(5) + k, Y(run), bw - 2 * k, y1 - Y(run)); text(c, 'left', X(5) + bw / 2, y1 + 17, { size: w < 480 ? 13 : 14 });
+    c.fillStyle = INK; c.fillRect(X(5) + k, Y(run), bw - 2 * k, y1 - Y(run)); text(c, 'MeV per nucleon', w * .94, y0 + 2, { size: 13, align: 'right' }); text(c, 'B/A', X(5) + bw / 2, y1 + 17, { size: w < 480 ? 13 : 14 });
     const r = clamp(H * .05, 10, 20); dot(c, X(5) + bw / 2, Y(run) - r, r, { lx: -1, blink: this.t % 4 > 3.85 });
   }
 }

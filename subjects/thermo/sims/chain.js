@@ -15,7 +15,7 @@ export default class Chain extends Sim {
   static defaults = { T: 300, load: 1 };
   static controls = {
     T: { type: 'range', label: 'Temperature', min: 100, max: 700, step: 10, fmt: v => `${v} K` },
-    load: { type: 'range', label: 'Load', min: .2, max: 4, step: .1, fmt: v => `${v.toFixed(1)}×` },
+    load: { type: 'range', label: 'Weight on the chain', min: .2, max: 4, step: .1, fmt: v => `${v.toFixed(1)}×` },
   };
   init() { this.t = 0; this.th = Array.from({ length: LINKS }, () => randn() * .8); this.settle = true; }
   step(dt) {

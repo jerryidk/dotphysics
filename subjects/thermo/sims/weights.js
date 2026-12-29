@@ -22,7 +22,7 @@ export default class Weights extends Sim {
         // Each bar sits right above the piece it becomes below.
         c.fillStyle = PALE; c.fillRect(x, y + b, v, base + (small ? 6 : 24) - y - b);
         c.fillStyle = INK; c.fillRect(x, y, v, b);
-        if (n < 4 || !small) text(c, String(n), x - 6, y + b / 2, { size: f, align: 'right' });
+        if (n < 4 || !small) text(c, x > (small ? 60 : 80) && (!small || n === 1) ? `level ${n}` : String(n), x - 6, y + b / 2, { size: f, align: 'right' });
       }
       c.globalAlpha = n % 2 ? .62 : 1; c.fillStyle = INK; c.fillRect(x, base + (small ? 6 : 24), v, strip - (small ? 6 : 24)); c.globalAlpha = 1; end += v;
     }

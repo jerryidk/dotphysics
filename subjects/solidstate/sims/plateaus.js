@@ -36,6 +36,7 @@ export default class Plateaus extends Sim {
     c.fillRect(0, base, w, 3);
     c.setLineDash([3, 7]); c.strokeStyle = INK; c.lineWidth = 2; for (const [i, s] of [[1, 'h/e²'], [2, 'h/2e²'], [3, 'h/3e²']]) { const y = Y(RK / i), end = X(filling(1) / (i + .5)) - 8; c.beginPath(); c.moveTo(62, y); c.lineTo(end, y); c.stroke(); text(c, s, 12, y, { size: 14, align: 'left' }); } c.setLineDash([]);
     c.strokeStyle = '#ffa3c7'; c.lineWidth = clamp(H * .008, 2.5, 4); c.lineJoin = 'round'; c.beginPath(); for (const [B, , R] of this.line) if (B > .1) c.lineTo(X(B), base - 4 - hh * .55 * R / RK); c.stroke();
+    const size = { size: w < 500 ? 13 : 15, align: 'right' }; text(c, 'height: Hall resistance', w - 10, Y(RK * .55), { ...size, fill: '#fff' }); text(c, 'pink: along the strip', w - 10, base - 21, { ...size, fill: '#ffa3c7' });
     for (let B = 2; B < MAX; B += 2) text(c, B === 12 ? '12 T' : String(B), X(B), h - 11, { size: 13 });
     const r = clamp(H * .05, 10, 24); dot(c, clamp(X(m.B), r, w - r), Y(m.R) - r, r, { lx: .8, blink: this.t % 4 > 3.85 });
   }

@@ -38,7 +38,7 @@ export default class Sealed extends Sim {
     disc(c, bx + bw - 18, by + 18, 7, this.blip ? '#fff' : 'rgba(255,255,255,.25)');
     // Energy against stiffness, as far as the player has gone.
     c.fillStyle = PALE; c.fillRect(x0, y1 - hh, ww, hh); const X = a => x0 + ww * Math.log(a) / Math.log(TOP), Y = E => y1 - hh * clamp(E / 14, 0, 1); trace(c, this.log.map(([a, E]) => [X(a), Y(E)]), { width: 4 }); c.fillStyle = INK; c.fillRect(x0, y1, ww, 2);
-    for (const a of [1, 4, 16, 64]) text(c, String(a), X(a), y1 + 13, { size: 13 }); text(c, 'energy', x0 + 8, y1 - hh + 13, { size: 13, align: 'left' });
+    for (const a of [1, 4, 16, 64]) text(c, String(a), X(a), y1 + 13, { size: 13 }); text(c, 'energy', x0 + 8, y1 - hh + 13, { size: 13, align: 'left' }); text(c, 'stiffness a', x0 + ww - 6, y1 - 9, { size: 13, align: 'right' });
     dot(c, X(this.s.a), Y(this.E), clamp(H * .045, 9, 16), { ly: -.5, blink: this.clock % 4 > 3.85 });
   }
 }

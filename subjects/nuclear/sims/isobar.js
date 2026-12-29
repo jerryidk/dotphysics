@@ -26,9 +26,11 @@ export default class Isobar extends Sim {
     c.fillStyle = PALE; c.beginPath(); curve(-pair); c.lineTo(X(mid + 5.5), y1); c.lineTo(X(mid - 5.5), y1); c.fill();
     c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); curve(-pair); if (pair) curve(pair); c.stroke();
     c.fillStyle = INK; c.fillRect(0, y1, w, 3);
-    for (let z = mid - 5; z <= mid + 5; z++) { const y = Y(massE(A, z)); c.fillStyle = INK; c.fillRect(X(z) - w * .024, y - 3, w * .048, 6); if (w > 480 || (z - mid) % 2 === 0) text(c, w > 480 ? ELEMENTS[z] : `${z}`, X(z), y1 + 17, { size: w > 480 ? 15 : 13 }); }
+    for (let z = mid - 5; z <= mid + 5; z++) { const y = Y(massE(A, z)); c.fillStyle = INK; c.fillRect(X(z) - w * .024, y - 3, w * .048, 6); if (w > 480 || (z - mid) % 2 === 0) text(c, w > 480 ? `${z} ${ELEMENTS[z]}` : `${z}`, X(z), y1 + 17, { size: 13 }); }
+    text(c, 'Z', 8, y1 + 17, { size: 13, align: 'left' }); text(c, 'mass ↑', 5, y0 + 6, { size: 13, align: 'left' });
     const m = this.metrics(), r = clamp(H * .055, 10, 20), y = Y(massE(A, Z)) - r - 3, dir = m.stable ? 0 : m.minus > m.capture ? 1 : -1; dot(c, X(Z), y, r, { lx: dir, ly: dir ? .6 : 0, blink: !dir && this.t % 4 > 3.85 });
-    if (pair && h > 300) { const z = mid + 2.6; text(c, 'odd Z, odd N', X(z) - 16, Y(smooth(z) + pair) - 8, { size: 14, align: 'right' }); text(c, 'even Z, even N', X(z) + 14, Y(smooth(z) - pair) + 12, { size: 14, align: 'left' }); }
-    if (dir) text(c, dir > 0 ? 'β⁻ →' : '← β⁺ or capture', X(Z) + (dir > 0 ? r + 8 : -r - 8), y - r * .4, { size: 14, align: dir > 0 ? 'left' : 'right' });
+    if (pair && h > 300) { const z = mid + 2.6, o = mid + (Z === mid + 4 ? 2.6 : 4.2); text(c, 'odd Z, odd N', X(o) - 16, Y(smooth(o) + pair) - 8, { size: 14, align: 'right' }); text(c, 'even Z, even N', X(z) + 14, Y(smooth(z) - pair) + 12, { size: 14, align: 'left' }); }
+    const both = m.minus > 0 && m.capture > 0;
+    if (dir) text(c, both ? 'capture or β⁻' : dir > 0 ? 'β⁻ →' : '← β⁺ or capture', X(Z) + (both ? 0 : dir > 0 ? -r * .4 : r * .4), y - r - 9, { size: 14, align: both ? 'center' : dir > 0 ? 'left' : 'right' });
   }
 }

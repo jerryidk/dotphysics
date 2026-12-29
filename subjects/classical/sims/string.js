@@ -15,7 +15,7 @@ export default class Str extends Sim {
     this.past.push([this.t, this.r, this.phi]); while (this.t - this.past[0][0] > .4) this.past.shift();
   }
   metrics() { return { r: this.r, set: this.p.r, w: rate(this.r), times: 1 / this.r ** 2, l: this.r ** 2 * rate(this.r) }; }
-  readout() { const m = this.metrics(); return [['Turning rate', `${m.w.toFixed(1)} rad/s`], ['Compared with the rim', `${m.times.toFixed(1)}×`]]; }
+  readout() { const m = this.metrics(); return [['Turning rate', `${m.w.toFixed(1)} rad/s`], ['Compared with r = 1', `${m.times.toFixed(1)}×`]]; }
   geo(w, h) { const top = headroom(h), H = h - top; return { x: w / 2, y: top + H * .49, u: Math.min(H * .43, w * .4), H }; }
   drag(px, py, w, h) { const g = this.geo(w, h); this.set({ r: Math.round(clamp(Math.hypot(px - g.x, py - g.y) / g.u, .3, 1) * 100) / 100 }); }
   draw(c, w, h) {
@@ -26,6 +26,7 @@ export default class Str extends Sim {
     if (this.past.length > 1) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, y); for (const [, r, f] of this.past) c.lineTo(...at(r, f)); c.fill(); }
     const [px, py] = at(this.r, this.phi), q = clamp(u * .11, 10, 22);
     trace(c, [[x, y], [px, py]], { width: 3 }); disc(c, x, y, clamp(u * .05, 5, 10));
+    text(c, 'r', x + Math.cos(this.phi) * this.r * u * .5 + Math.sin(this.phi) * 11, y - Math.sin(this.phi) * this.r * u * .5 + Math.cos(this.phi) * 11, { size: 15 });
     const v = this.r * rate(this.r) * u * .16, d = [-Math.sin(this.phi), -Math.cos(this.phi)]; arrow(c, px + d[0] * q, py + d[1] * q, px + d[0] * (q + v), py + d[1] * (q + v), 5);
     dot(c, px, py, q, { lx: d[0], ly: d[1], blink: this.t % 4 > 3.85 });
     if (H > 220) text(c, 'white: area swept in the last 0.4 s', x, h - 14, { size: 13 });

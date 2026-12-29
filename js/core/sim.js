@@ -60,8 +60,8 @@ export function filter(c, x, y, r, deg, { squash = 1, fill = 'rgba(255,255,255,.
   for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(i * r * .24, -r); c.lineTo(i * r * .24, r); c.stroke(); }
   c.restore();
   c.beginPath(); c.arc(0, 0, r, 0, TAU);
-  c.lineWidth = 5; c.strokeStyle = INK; c.stroke();
-  c.rotate(rad(deg)); disc(c, 0, -r - 1, 8);
+  c.lineWidth = Math.min(5, r * .2); c.strokeStyle = INK; c.stroke();
+  c.rotate(rad(deg)); disc(c, 0, -r - 1, Math.min(8, r * .3));
   c.restore();
 }
 

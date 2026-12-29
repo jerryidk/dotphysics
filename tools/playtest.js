@@ -62,6 +62,13 @@ async function lesson(l, part, [w, h, tag]) {
   for (let k = 0; k < 40; k++) {
     if (await t.run(() => !!document.querySelector('.finish'))) break;
     const i = +await t.run(() => document.querySelector('.panel').dataset.step), s = steps[i], where = `${name} step ${i + 1} (${s.t}) ${tag}`, slip = !tried.has(i) && i % 2 === 1; tried.add(i);
+    if (k === 3) {
+      const kind = await t.run(() => { document.querySelector('#back').click(); return [document.querySelector('.panel').dataset.step, document.querySelector('.kind').textContent, document.querySelector('#ahead').hidden]; });
+      if (+kind[0] !== 2 || kind[1] !== 'Looking back' || kind[2]) problems.add(`${where}: the back button does not show the previous step`);
+      await sleep(250); await t.wide(`${where} looking back`); await t.shot(`${name}-back`); await t.run(() => document.querySelector('#ahead').click());
+      if (+await t.run(() => document.querySelector('.panel').dataset.step) !== i) problems.add(`${where}: the forward button does not return`);
+    }
+    if (wantLesson && s.t === 'ask') { await sleep(500); await t.shot(`${name}-${i + 1}-open`); }
     if (s.t === 'build') { await t.run(() => document.querySelectorAll('.bank .tile:nth-child(-n+3)').forEach(b => b.click())); await sleep(250); await t.shot(`${name}-${i + 1}-open`); await t.run(() => { for (let b; (b = document.querySelector('.line .tile'));) b.click(); }); }
     if (s.t === 'derive' || s.t === 'solve') { await sleep(250); await t.shot(`${name}-${i + 1}-open`); }
     if (s.t === 'read') {
@@ -78,7 +85,7 @@ async function lesson(l, part, [w, h, tag]) {
     if (s.t === 'solve') await t.run((v, slip) => { const f = document.querySelector('.solve input'); for (const x of slip ? [v * 3 + 1, v] : [v]) { f.value = String(x); document.querySelector('#check').click(); } }, s.answer(), slip);
     if (!await t.until(() => !!document.querySelector('.go'), 16000)) { problems.add(`${where}: stuck`); await t.shot(`${name}-${i + 1}-stuck`); break; }
     await sleep(320); await t.wide(where);
-    if (slip || !['guess', 'ask', 'idea'].includes(s.t)) await t.shot(`${name}-${i + 1}`);
+    if (slip || wantLesson || !['guess', 'ask', 'idea'].includes(s.t)) await t.shot(`${name}-${i + 1}`);
     await t.run(() => document.querySelector('.go').click());
   }
   await sleep(1500); await t.wide(`${name} end`); await t.shot(`${name}-end`);

@@ -58,11 +58,11 @@ export default class Ising extends Sim {
     for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) if (s[y * L + x] > 0) { let e = x; while (e < L && s[y * L + e] > 0) e++; c.rect(x0 + x * a, y0 + y * a, (e - x) * a + .3, a + .3); x = e; }
     c.fill();
     // The magnetisation over the last seconds.
-    const gx = x0 + S + (small ? 16 : 22), gw = w - gx - w * .05, Y = m => y0 + S / 2 - m * (S / 2 - 12), r = small ? 9 : 15;
+    const gx = x0 + S + (small ? 16 : 22), gw = w - gx - w * .05, Y = m => y0 + S / 2 - m * (S / 2 - (small ? 28 : 40)), r = small ? 9 : 15;
     c.fillStyle = PALE; c.fillRect(gx, y0, gw, S); dashed(c, gx + 6, Y(0), gx + gw - 6, Y(0), 2, .7);
     const n = Math.min(this.log.length, 260), room = gw - r * 1.6;
     if (n > 1) line(c, this.log.map((m, i) => [gx + room - (n - 1 - i) / 259 * (room - 4), Y(m)]), small ? 2.5 : 3.5);
     dot(c, gx + room, Y(this.g.m()), r, { lx: -1, blink: this.t % 4 > 3.85 });
-    if (gw > 120) { text(c, 'all black', gx + 6, y0 + 10, { size: f, align: 'left' }); text(c, 'all white', gx + 6, y0 + S - 9, { size: f, align: 'left' }); }
+    const wide = gw > 150; text(c, wide ? 'all black (up)' : 'black', gx + 6, y0 + 10, { size: f, align: 'left' }); text(c, wide ? 'all white (down)' : 'white', gx + 6, y0 + S - 9, { size: f, align: 'left' });
   }
 }

@@ -28,7 +28,7 @@ export default class Occupation extends Sim {
     if (!this.p.bose) { dashed(c, X(-2), Y(1), X(4), Y(1), 2, .8); text(c, 'full: 1', X(-2), Y(1) + f * .9, { size: f, align: 'left' }); }
     else for (const n of [1, 2, 3, 4]) { c.globalAlpha = .4; c.fillRect(X(-2), Y(n) - 1, 10, 2); c.globalAlpha = 1; text(c, String(n), X(-2) + 14, Y(n), { size: f, align: 'left' }); }
     const x = X(this.p.mu), r = small ? 10 : 18; c.fillStyle = '#fff'; c.fillRect(x - 3, top, 6, H); c.fillStyle = INK; c.fillRect(x - 1, top, 2, H);
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(x, base, r + 2.5, 0, 7); c.fill(); dot(c, x, base, r, { ly: -1, blink: this.t % 4 > 3.85 });
-    text(c, 'μ', x + (this.p.mu > 3 || this.p.bose ? -1 : 1) * (r + 6), top + f * .7, { size: f + 4 }); text(c, 'energy of the level →', X(4), base + (small ? 14 : 30), { size: f, align: 'right' }); text(c, '0', X(0) + 5, base + (small ? 14 : 30), { size: f });
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(x, base - r, r + 2.5, 0, 7); c.fill(); dot(c, x, base - r, r, { ly: -1, blink: this.t % 4 > 3.85 });
+    text(c, 'μ', x + (this.p.mu > 3 || this.p.bose ? -1 : 1) * (r + 6), top + f * .7, { size: f + 4 }); text(c, 'energy of level →', X(4), base + (small ? 14 : 30), { size: f, align: 'right' }); for (const e of [0, 1]) text(c, String(e), X(e) + 5, base + (small ? 14 : 30), { size: f });
   }
 }

@@ -26,7 +26,7 @@ export default [
   {
     id: 'warm-hiss', title: 'A thermometer made of noise', color: '#7cc4ff', points: 200, needs: ['price'], sim: 'hiss', lab: ['R', 'B'], set: { R: 10, B: 20 },
     hook: 'A resistor whispers its absolute temperature. The amplifier talks over it.',
-    brief: t`The resistor $R$ sits in a cryostat at an unknown temperature. No current is applied. The meter shows the root mean square voltage in a band of width $B$. The amplifier adds noise of its own, independent of the resistor, with a fixed density $e_n$.`,
+    brief: t`The resistor $R$ sits in a cold box at an unknown temperature. No current is applied, yet its voltage fluctuates. The meter shows the root mean square of this voltage in a frequency band of width $B$. The amplifier adds noise of its own, independent of the resistor, with a fixed density $e_n$: alone it would show $e_n\sqrt B$.`,
     data: [[t`$k$`, t`$1.381\times10^{-23}$ J/K`], ['Averaging', 'the longer you wait, the steadier the number']],
     make: r => ({ T: Math.round(80 + 190 * r()), en: Math.round(50 + 45 * r()) / 10 }),
     flags: [
@@ -40,7 +40,7 @@ export default [
   {
     id: 'hidden-gap', title: 'The hidden gap', color: '#ff9f45', points: 300, needs: ['price'], sim: 'bump', lab: ['sweep', 'pulse', 'T'], set: { T: 5 },
     hook: 'A bump in a heat capacity gives away energy levels nobody can see.',
-    brief: t`Each ion in this salt has a ground level and one excited level, a gap $\Delta$ higher. For each ground state there are $g$ excited states. The crystal lattice adds a part that grows as $T^3$. The calorimeter shows the sum, for one mole of ions.`,
+    brief: t`Each ion in this salt has a ground level and one excited level, a gap $\Delta$ higher. For each ground state there are $g$ excited states. The crystal lattice adds a part that grows as $T^3$. The calorimeter shows the heat capacity of both together, for one mole of ions.`,
     data: [[t`$R=N_Ak$`, t`$8.314$ J/(K mol)`], ['Lattice at the bump', 'very small, but check']],
     make: r => ({ D: Math.round(60 + 55 * r()) / 10, g: 2 + Math.floor(3 * r()), a: 2e-4 + 2.5e-4 * r() }),
     flags: [
@@ -55,12 +55,12 @@ export default [
   {
     id: 'demons-eye', title: 'The short-sighted demon', color: '#e3b8ff', points: 300, needs: ['mixing', 'engine'], sim: 'demon', lab: ['x'], set: { x: .7 },
     hook: 'A demon makes work from knowledge alone. Find out how often it looks wrong.',
-    brief: t`One particle is in a box at 300 K. A barrier drops in the middle. The demon looks which side the particle is on, errs with chance $\varepsilon$, and lets the chosen half expand slowly from $\tfrac12$ to a share $x$ of the box. Then the barrier is removed, and it starts again.`,
+    brief: t`One particle is in a box at 300 K. A barrier drops in the middle. The demon looks which side the particle is on, and errs with chance $\varepsilon$. The side it chose then expands slowly, pushing the barrier until it fills a share $x$ of the box. Then the barrier is removed, and it starts again.`,
     data: [[t`$k$`, t`$1.381\times10^{-23}$ J/K`], ['Drawing', 'one cycle in which the demon looked right']],
     make: r => ({ eps: Math.round(400 + 1500 * r()) / 1e4 }),
     flags: [
       { id: 'eps', ask: t`The demon’s error rate $\varepsilon$`, answer: s => s.eps, abs: .006, near: [[s => 1 - s.eps, 'That is how often it is right.']] },
-      { id: 'W', ask: t`The largest average work per cycle, in units of $kT$`, answer: s => Math.LN2 - H(s.eps), abs: .008, near: [[() => Math.LN2, t`That is for a demon that never errs.`], [s => 1 - H(s.eps) / Math.LN2, t`That is the information in bits. In units of $kT$ each bit is worth $\ln2$.`]] },
+      { id: 'W', ask: t`The largest average work per cycle, at the best choice of $x$, in units of $kT$`, answer: s => Math.LN2 - H(s.eps), abs: .008, near: [[() => Math.LN2, t`That is for a demon that never errs.`], [s => 1 - H(s.eps) / Math.LN2, t`That is the information in bits. In units of $kT$ each bit is worth $\ln2$.`]] },
       { id: 'erase', ask: 'The least heat given off when one bit of the demon’s memory is wiped at 300 K', unit: t`10⁻²¹ J`, answer: () => k * 300 * Math.LN2 * 1e21, tol: .01, near: [[() => k * 300 * 1e21, t`That is $kT$. How many states does one bit have?`]] },
     ],
     hints: [t`Slow expansion of a one-particle gas from $V_1$ to $V_2$ gives $W=kT\ln(V_2/V_1)$. The chosen side goes from $\tfrac12$ to $x$. And if the particle is on the other side?`, t`$\frac{\langle W\rangle}{kT}=(1-\varepsilon)\ln2x+\varepsilon\ln2(1-x)$. One good reading at a known $x$ gives $\varepsilon$.`, t`The best choice is $x=1-\varepsilon$. For the last flag: wiping a bit halves the number of memory states, so an entropy $k\ln2$ has to go into the surroundings.`],
@@ -70,7 +70,7 @@ export default [
   {
     id: 'edge-of-order', title: 'The edge of order', color: '#ffa3c7', points: 400, needs: ['magnet'], sim: 'critical', lab: ['T', 'H'], set: { T: 360, H: 0 },
     hook: 'Three numbers describe how a new magnet loses its order. Find them.',
-    brief: t`There is no theory for this magnet, so trust only data. Without a field, $m\approx B(1-T/T_c)^\beta$ below $T_c$. Exactly at $T_c$, $m\propto H^{1/\delta}$. Leave the settings alone for a few seconds and the meter averages out its noise.`,
+    brief: t`There is no theory for this magnet, so trust only data. Without a field, its magnetisation is $m\approx B(1-T/T_c)^\beta$ below $T_c$. Exactly at $T_c$, in a field $H$, it is $m\propto H^{1/\delta}$. Leave the settings alone for a few seconds and the meter averages out its noise.`,
     data: [['Scaling', t`near $T_c$ all data follow one scaling law`], ['Range', t`the power laws hold over the whole range here`]],
     make: r => ({ Tc: Math.round((385 + 26 * r()) * 100) / 100, beta: Math.round(320 + 90 * r()) / 1000, delta: Math.round(440 + 80 * r()) / 100 }),
     flags: [
@@ -85,7 +85,7 @@ export default [
   {
     id: 'coldest-cloud', title: 'The coldest cloud', color: '#8fd6c8', points: 500, needs: ['crowds', 'price'], sim: 'cloud', lab: ['knife', 't'], set: { knife: 0, t: 10 },
     hook: 'Drop a cloud of atoms and photograph it. Everything about the trap is in the picture.',
-    brief: t`Rubidium-87 atoms sit in a round harmonic trap of unknown frequency. The cooling knob has no scale you can trust. The trap switches off, the atoms fly freely for a time $t$, and a camera measures the thermal cloud and the share of atoms in the dense core. Ignore forces between atoms.`,
+    brief: t`Rubidium-87 atoms sit in a round harmonic trap of unknown frequency. The cooling knob has no scale you can trust. The trap switches off, the atoms fly freely for a time $t$, and a camera measures the thermal cloud and the share of atoms in the dense core, the condensate. Ignore forces between atoms.`,
     data: [[t`Width $\sigma$`, t`spread of the thermal cloud along one axis, taken as Gaussian`], [t`$k/m$`, t`$95.68$ J/(K kg)`], [t`$\hbar/k$`, t`$7.638\times10^{-12}$ K s`], [t`$\zeta(3)$`, '$1.202$']],
     make: r => ({ f: Math.round(380 + 340 * r()) / 10, N: Math.round(120 + 200 * r()) * 1e3, T0: Math.round(380 + 80 * r()) * 1e-9 }),
     flags: [

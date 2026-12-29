@@ -17,18 +17,19 @@ export const filled = (angle, sx, sy) => Math.PI / 6 / (Math.sin(rad(angle)) * h
 /** Share of the plane covered by one flat layer. */
 export const covered = angle => Math.PI / 4 / Math.sin(rad(angle));
 
+const FOOT = 22; // a strip for the names of the two views
 export default class Stack extends Sim {
   static defaults = { angle: 90, sx: .5, sy: .5 };
   static controls = {
     angle: { type: 'range', label: 'Angle between the rows', min: 60, max: 90, step: 1, fmt: v => `${v}°` },
-    sx: { type: 'range', label: 'Slide the upper layer along one row', min: 0, max: 1, step: 1 / 60, fmt: v => v.toFixed(2) },
+    sx: { type: 'range', label: 'Slide the dark layer along one row', min: 0, max: 1, step: 1 / 60, fmt: v => v.toFixed(2) },
     sy: { type: 'range', label: 'Slide it along the other row', min: 0, max: 1, step: 1 / 60, fmt: v => v.toFixed(2) },
   };
   init() { this.t = 0; }
   step(dt) { this.t += dt; }
   metrics() { const { angle, sx, sy } = this.p; return { angle, sx, sy, z: height(angle, sx, sy), fill: filled(angle, sx, sy) }; }
   readout() { const m = this.metrics(); return [['Space filled', `${(m.fill * 100).toFixed(1)}%`], ['Layer height', `${m.z.toFixed(2)} balls`]]; }
-  geo(w, h) { const top = headroom(h), H = h - top, D = clamp(H / 3.5, 42, 118); return { top, H, D, W: w * .64 }; }
+  geo(w, h) { const top = headroom(h), H = h - top - FOOT, D = clamp(H / 3.5, 42, 118); return { top, H, D, W: w * .64 }; }
   drag(px, py, w, h, start) {
     const { D } = this.geo(w, h), { angle, sx, sy } = this.p;
     if (start) this.grab = [px, py, sx, sy];
@@ -40,17 +41,18 @@ export default class Stack extends Sim {
     const { top, H, D, W } = this.geo(w, h), { angle } = this.p, { z } = this.metrics(), cx = W * .48, cy = top + H * .52, at = (i, j, k = 0) => { const [x, y] = shift(angle, i + k * this.p.sx, j + k * this.p.sy); return [cx + x * D, cy - y * D]; };
     c.save(); c.beginPath(); c.rect(0, top, W, H); c.clip();
     c.lineWidth = 4; c.strokeStyle = INK;
-    for (let i = -8; i <= 8; i++) for (let j = -5; j <= 5; j++) { const [x, y] = at(i, j); if (x < -D || x > W + D || y < top - D || y > h + D) continue; c.fillStyle = PALE; c.beginPath(); c.arc(x, y, D / 2 - 2, 0, Math.PI * 2); c.fill(); c.stroke(); }
+    for (let i = -8; i <= 8; i++) for (let j = -5; j <= 5; j++) { const [x, y] = at(i, j); if (x < -D || x > W + D || y < top - D || y > top + H + D) continue; c.fillStyle = PALE; c.beginPath(); c.arc(x, y, D / 2 - 2, 0, Math.PI * 2); c.fill(); c.stroke(); }
     // The upper layer: a small raft, so the balls underneath stay visible.
     for (const [i, j] of [[-1, 0], [0, 0], [-1, -1], [0, -1]]) { const [x, y] = at(i, j, 1); dot(c, x, y, D / 2 - 2, { alpha: .88, blink: (this.t + i + 2 * j + 9) % 5 > 4.85 }); }
     c.restore();
     c.fillStyle = INK; c.fillRect(W, top, 4, H);
     // The same layers from the side, six deep. A lower tower means a tighter stack.
-    const X = W + 4, ww = w - X, r = Math.min(H * .92 / 6.2, ww / 3.3) / 2, base = h - Math.max(8, H * .04);
+    const X = W + 4, ww = w - X, r = Math.min(H * .92 / 6.2, ww / 3.3) / 2, base = top + H - Math.max(5, H * .03);
     c.save(); c.beginPath(); c.rect(X, top, ww, H); c.clip();
     for (let k = 0; k < 6; k++) { const s = (k * shift(angle, this.p.sx, this.p.sy)[0]) % 1; for (let i = -3; i <= 4; i++) { const x = X + ww / 2 + (i + s) * 2 * r, y = base - r - k * z * 2 * r; if (x + r < X || x - r > w) continue; c.beginPath(); c.arc(x, y, r - 1.5, 0, Math.PI * 2); c.fillStyle = k % 2 ? INK : '#fff'; c.fill(); c.lineWidth = 3; c.stroke(); } }
     const y = base - 2 * r * (1 + 5 * z); c.fillStyle = INK; c.fillRect(X, y - 3, ww, 3);
     c.restore();
-    if (y - top > 24) text(c, 'side view', X + ww / 2, y - 14, { size: 13 });
+    c.fillStyle = INK; c.fillRect(0, top + H, w, 2); c.fillRect(W, top + H, 4, FOOT);
+    text(c, w < 500 ? 'from above, next layer dark' : 'seen from above, next layer dark', W / 2, h - 10, { size: 13 }); text(c, w < 500 ? 'from the side' : 'the pile from the side', X + ww / 2, h - 10, { size: 13 });
   }
 }

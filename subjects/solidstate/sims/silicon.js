@@ -32,7 +32,7 @@ export default class Silicon extends Sim {
     this.t += dt;
     this.q.forEach((e, i) => { const s = i % 2 ? 1 : -1; e.vx += (Math.random() - .5) * dt * 3; e.vy += (Math.random() - .5) * dt * 3; e.vx *= 1 - 3 * dt; e.vy *= 1 - 3 * dt; e.x = (e.x + (e.vx + s * .06) * dt + 1) % 1; e.y = clamp(e.y + e.vy * dt, .03, .97); });
   }
-  readout() { return [['Conducts', `${nice(this.metrics().times)}×`]]; }
+  readout() { return [['Conducts, vs pure silicon at 27 °C', `${nice(this.metrics().times)}×`]]; }
   draw(c, w, h) {
     const top = headroom(h), H = h - top, m = this.metrics(), foot = clamp(H * .24, 40, 92), area = H - foot, s = clamp(Math.min(w / 8, area / 3.4), 36, 88), r = s * .2;
     c.save(); c.beginPath(); c.rect(0, top, w, area); c.clip();

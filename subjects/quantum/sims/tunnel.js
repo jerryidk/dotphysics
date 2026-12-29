@@ -65,16 +65,27 @@ export function transmission(width, height) {
 }
 
 export default class Tunnel extends Sim {
-  static defaults = { width: .6, height: 1.5 };
+  static defaults = { width: .6, height: 1.5, at: 0 };
   static controls = {
-    launch: { type: 'action', label: 'Launch Dot' },
+    launch: { type: 'action', label: 'Launch the electron' },
     width: { type: 'range', label: 'Wall thickness', min: .1, max: 1.2, step: .05, fmt: v => `${v.toFixed(2)} nm` },
-    height: { type: 'range', label: 'Wall height, compared with Dot’s energy', min: 1.1, max: 2.2, step: .05, fmt: v => `${v.toFixed(2)}×` },
+    height: { type: 'range', label: 'Wall height, compared with the electron’s energy', min: 1.1, max: 2.2, step: .05, fmt: v => `${v.toFixed(2)}×` },
   };
   init() { this.clock = 0; this.runs = 0; this.crossed = 0; this.reset(); }
   reset() { this.w = new Wave(this.p.width, this.p.height); this.going = false; this.done = false; this.found = null; this.acc = 0; }
-  changed(c) { if (c.width || c.height) this.reset(); }
-  begin(c) { if (c.includes('launch')) { this.runs = this.crossed = 0; this.reset(); } }
+  /** `at` shows a launch already under way at that time, or finished. The next play step clears it. */
+  changed(c) {
+    if (!(c.width || c.height || c.at)) return;
+    this.reset();
+    while (this.w.t < Math.min(this.p.at, END)) this.w.step();
+    if (this.p.at >= END) this.finish();
+  }
+  finish() {
+    this.going = false; this.done = true; this.runs++;
+    this.found = this.w.find(); this.foundAt = this.clock;
+    if (this.found > MID) this.crossed++;
+  }
+  begin(c) { if (this.p.at) { this.p.at = 0; this.reset(); } if (c.includes('launch')) { this.runs = this.crossed = 0; this.reset(); } }
   get busy() { return this.going; }
   warm() { this.auto = true; }
   act(k) { if (k === 'launch') { this.reset(); this.going = true; } }
@@ -84,11 +95,7 @@ export default class Tunnel extends Sim {
     if (!this.going) return;
     for (this.acc += dt * 90; this.acc > 1 && this.going; this.acc--) {
       this.w.step();
-      if (this.w.t >= END) {
-        this.going = false; this.done = true; this.runs++;
-        this.found = this.w.find(); this.foundAt = this.clock;
-        if (this.found > MID) this.crossed++;
-      }
+      if (this.w.t >= END) this.finish();
     }
   }
   metrics() { return { ...this.p, done: this.done, through: this.done ? this.w.through() : 0, runs: this.runs, crossed: this.crossed }; }
@@ -105,21 +112,24 @@ export default class Tunnel extends Sim {
     c.fillStyle = PALE; c.beginPath(); c.roundRect(L, ground - e * this.p.height, wall, e * this.p.height, [10, 10, 0, 0]); c.fill();
     c.lineWidth = 5; c.strokeStyle = INK; c.stroke();
 
+    // At the wall the hill piles up to four times its height. A stopped picture is drawn at half scale to fit.
+    const tall = e * (this.p.at && !this.done && !this.going ? 9 : 19);
     c.globalAlpha = this.done ? .3 : 1;
     c.fillStyle = INK; c.beginPath(); c.moveTo(0, ground);
-    for (let j = 0; j < N; j++) { const x = X(j * DX); if (x >= -4 && x <= w + 4) c.lineTo(x, ground - this.w.prob(j) * e * 19); }
+    for (let j = 0; j < N; j++) { const x = X(j * DX); if (x >= -4 && x <= w + 4) c.lineTo(x, ground - this.w.prob(j) * tall); }
     c.lineTo(w, ground); c.fill(); c.globalAlpha = 1;
     c.fillStyle = INK; c.fillRect(0, ground - 2, w, 5);
 
     c.save(); c.setLineDash([2, 9]); c.lineCap = 'round'; c.lineWidth = 3; c.strokeStyle = INK;
     c.beginPath(); c.moveTo(12, ground - e); c.lineTo(L - 8, ground - e); c.moveTo(R + 8, ground - e); c.lineTo(w - 12, ground - e); c.stroke(); c.restore();
-    text(c, 'Dot’s energy', 14, ground - e - 16, { align: 'left' });
+    if (!this.done || Math.abs(X(this.found) - w / 2) > 100) text(c, 'wall', w / 2, Math.min(ground + 24, h - 12), { size: 14 });
+    text(c, w < 420 ? 'its energy' : 'electron’s energy', 14, ground - e - 16, { align: 'left' });
 
     const r = clamp(H * .065, 14, 26);
     if (this.done) {
       const k = clamp((this.clock - this.foundAt) * 5, 0, 1), x = clamp(X(this.found), r + 6, w - r - 6);
       dot(c, x, ground - r, r * (1.5 - .5 * k), { lx: this.found > MID ? 1 : -1 });
-      text(c, this.found > MID ? 'Found beyond the wall!' : 'Bounced back', clamp(x, 88, w - 88), Math.min(ground + 24, h - 12), { size: 15 });
-    } else if (!this.going) dot(c, X(52), ground - r, r, { lx: 1, blink: this.clock % 4 > 3.85, eye: '#fff', alpha: 1 });
+      text(c, this.found > MID ? 'Found beyond the wall' : 'Bounced back', clamp(x, 88, w - 88), Math.min(ground + 24, h - 12), { size: 15 });
+    } else if (!this.going && !this.p.at) dot(c, X(52), ground - r, r, { lx: 1, blink: this.clock % 4 > 3.85, eye: '#fff', alpha: 1 });
   }
 }

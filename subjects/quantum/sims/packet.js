@@ -13,16 +13,17 @@ export default class Packet extends Sim {
   metrics() { return { sk: this.p.sk, sx: width(this.p.sk) }; }
   readout() { const m = this.metrics(); return [['Spread in k', m.sk.toFixed(2)], ['Spread in x', m.sx.toFixed(2)]]; }
   draw(c, w, h) {
-    const top = headroom(h), H = h - top, n = 7, rowH = H * .4 / n, span = 5, sk = this.p.sk;
+    const top = headroom(h), H = h - top, n = 7, lead = 16, rowH = (H * .4 - lead) / n, span = 5, sk = this.p.sk;
     c.strokeStyle = INK; c.lineJoin = 'round';
     for (let i = 0; i < n; i++) {
-      const g = (i - 3) / 3 * 1.8, k = K0 + g * sk, y = top + rowH * (i + .6), a = Math.exp(-g * g / 4);
+      const g = (i - 3) / 3 * 1.8, k = K0 + g * sk, y = top + lead + rowH * (i + .6), a = Math.exp(-g * g / 4);
       c.lineWidth = 1.5 + 2.5 * a; c.globalAlpha = .25 + .75 * a; c.beginPath();
       for (let j = 0; j <= 240; j++) { const u = lerp(-span, span, j / 240); c.lineTo(w * j / 240, y - Math.cos(k * u) * rowH * .38 * a); }
       c.stroke();
     }
     c.globalAlpha = 1;
-    text(c, 'Added together', 16, top + H * .47, { align: 'left' });
+    text(c, 'waves with different k', 16, top + 4, { align: 'left', size: 13 });
+    text(c, 'their sum, ψ(x)', 16, top + H * .47, { align: 'left', size: 13 });
     const base = top + H * .76, A = H * .19, env = u => Math.exp(-u * u * sk * sk);
     hill(c, 0, w, base, u => A * env(lerp(-span, span, u)), PALE); hill(c, 0, w, base, u => -A * env(lerp(-span, span, u)), PALE);
     c.lineWidth = 4; c.beginPath();

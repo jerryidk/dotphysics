@@ -12,8 +12,8 @@ export default {
       { t: 'guess', set: { rate: .5 }, title: 'Half of these atoms decay in 1.4 seconds', text: 'What happens in the next 1.4 seconds?', options: ['Half of the rest decay', 'All the rest decay', 'Nothing more happens'] },
       { t: 'play', title: 'Watch them go', text: 'Each dark dot is an atom that hasn’t decayed yet.', controls: ['start'], goal: 'Wait until a quarter are left', test: m => m.left <= .25, progress: m => (1 - m.left) / .75, solve: null, win: 'Half, then half of the half. It takes about as long each time.' },
       { t: 'idea', recall: true, title: 'Atoms don’t age', text: 'Every atom has the same chance to decay in the next second, however long it has already waited. Fewer atoms left means fewer decays.' },
-      { t: 'ask', id: 'eighth', title: 'What is left after three half-lives?', options: ['An eighth', 'Nothing', 'A third'], why: 'Halve three times: a half, a quarter, an eighth.' },
-      { t: 'ask', id: 'old', title: 'One atom has survived ten half-lives. Is it due to decay soon?', options: ['No, its chance is the same as ever', 'Yes, it is overdue', 'No, it must be a stable one'], why: 'Atoms keep no record of time. Surviving is luck, not strength.' },
+      { t: 'ask', id: 'eighth', set: {}, title: 'What is left after three half-lives?', options: ['An eighth', 'Nothing', 'A third'], why: 'Halve three times: a half, a quarter, an eighth.' },
+      { t: 'ask', id: 'old', set: {}, title: 'One atom has survived ten half-lives. Is it due to decay soon?', options: ['No, its chance is the same as ever', 'Yes, it is overdue', 'No, it must be a stable one'], why: 'Atoms keep no record of time. Surviving is luck, not strength.' },
     ],
   },
   math: {
@@ -21,6 +21,7 @@ export default {
     note: { tex: t`N(t)=N_0\,e^{-\lambda t}`, text: 'Whenever something shrinks in proportion to itself, expect an exponential.' },
     texts: [['Any introductory nuclear physics textbook', 'the chapter on radioactive decay']],
     steps: [
+      { t: 'bridge', set: { rate: .5 }, title: 'The atoms, in symbols', text: 'In the lab you watched a crowd of atoms shrink. Two numbers describe it: how many atoms are left, and how likely each one is to decay.', map: [['N', 'The number of dark discs that are left.'], ['lambda', 'The decay rate you set with the slider: the chance per second that one atom decays.']] },
       { t: 'word', set: { rate: .5 }, words: ['N', 'lambda', 'deriv'], title: 'Three symbols', tex: t`\g{deriv}{\frac{dN}{dt}}=-\g{lambda}{\lambda}\g{N}{N}`, text: 'Read it as a sentence: the number of atoms falls at a rate proportional to how many are left.' },
       { t: 'derive', id: 'half', title: 'Find the half-life', text: t`Set $N$ to half its starting value in $N=N_0e^{-\lambda t}$.`, start: t`e^{-\lambda t}=\tfrac12`, lines: [
         { options: [t`-\lambda t=\ln\tfrac12`, t`-\lambda t=\tfrac12`, t`\lambda t=e^{1/2}`], why: 'The natural logarithm undoes the exponential.' },

@@ -13,7 +13,7 @@ export default class Hoop extends Sim {
   static defaults = { spin: .3 };
   static controls = {
     spin: { type: 'range', label: 'Spin of the hoop', min: 0, max: 3, step: .01, fmt: v => `${v.toFixed(2)} turns/s` },
-    nudge: { type: 'action', label: 'Push Dot' },
+    nudge: { type: 'action', label: 'Push the bead' },
   };
   init() { this.t = 0; this.s = [.02, 0]; this.turn = 0; this.top = 0; }
   begin() { this.top = this.p.spin; }
@@ -27,7 +27,7 @@ export default class Hoop extends Sim {
     if (Math.abs(this.s[0]) > Math.PI) this.s[0] -= Math.sign(this.s[0]) * TAU;
   }
   metrics() { return { spin: this.p.spin, angle: Math.abs(this.s[0]) * 180 / Math.PI, speed: Math.abs(this.s[1]), top: this.top }; }
-  readout() { return [['Spin', `${this.p.spin.toFixed(2)} turns/s`], ['Dot’s angle', `${Math.round(this.metrics().angle)}°`]]; }
+  readout() { return [['Spin', `${this.p.spin.toFixed(2)} turns/s`], ['Angle from the bottom', `${Math.round(this.metrics().angle)}°`]]; }
   geo(w, h) { const top = headroom(h), H = h - top; return { r: Math.min(H * .42, w * .34), x: w / 2, y: top + H * .47, top, H }; }
   draw(c, w, h) {
     const { r, x, y, H } = this.geo(w, h), a = this.s[0], q = clamp(r * .17, 12, 30);
@@ -39,6 +39,6 @@ export default class Hoop extends Sim {
     c.fillStyle = INK; c.fillRect(x - r * .3, Math.min(h - 6, y + r + 9), r * .6, 6);
     if (Math.abs(a) > .05) { trace(c, [[x, y], [x + Math.sin(a) * r, y + Math.cos(a) * r]], { width: 3 }); c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r * .3, Math.PI / 2 - Math.max(a, 0), Math.PI / 2 - Math.min(a, 0)); c.stroke(); }
     dot(c, x + Math.sin(a) * r, y + Math.cos(a) * r, q, { lx: clamp(this.s[1], -1, 1), ly: Math.abs(a) > .1 ? -.6 : .3, blink: this.t % 4 > 3.85 });
-    if (H > 220) text(c, 'seen by someone turning with the hoop', x, h - 14, { size: 13 });
+    if (h - y - r > 50) text(c, 'seen by someone turning with the hoop', x, h - 14, { size: 13 });
   }
 }

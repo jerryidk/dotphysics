@@ -28,7 +28,7 @@ export default class Boxes extends Sim {
     this.acc += dt * (this.total < 8 ? 2.2 : this.total < 40 ? 8 : 60); while (this.acc > 1) { this.acc--; this.throw(); }
   }
   metrics() { return { ...this.p, total: this.total, share: this.total ? 1 - this.n[1] / this.total : 0 }; }
-  readout() { const m = this.metrics(); return [['Sharing a box', m.total ? `${Math.round(m.share * 100)}%` : '–'], ['Throws', m.total.toLocaleString('en')]]; }
+  readout() { const m = this.metrics(); return [['Kind', KINDS[this.p.kind]], ['Sharing a box', m.total ? `${Math.round(m.share * 100)}%` : '–'], ['Throws', m.total.toLocaleString('en')]]; }
   draw(c, w, h) {
     const small = h < 380, f = small ? 13 : 17, top = headroom(h) + 4, H = h - top, wide = small, s = wide ? Math.min(H - 14, w * .2) : Math.min(H * .42, w * .36), y0 = wide ? top + (H - s) / 2 - 2 : top + 4, gap = s * .12;
     const x0 = wide ? w * .06 : (w - 2 * s - gap) / 2, lw = small ? 4 : 7, k = this.p.kind;

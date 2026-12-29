@@ -30,7 +30,7 @@ export default class Pair extends Sim {
   }
   step(dt) { this.clock += dt; if (this.held) return; this.t += dt; const { a, b, k } = this.p, s = sizes(a, b, k, this.t), m = Math.max(Math.abs(a), Math.abs(b)); if (m) this.low = Math.min(this.low, s[Math.abs(a) >= Math.abs(b) ? 0 : 1] / m); }
   metrics() { return { ...this.p, t: this.t, low: this.low, trade: trade(this.p.k), size: sizes(this.p.a, this.p.b, this.p.k, this.t), held: this.held }; }
-  readout() { return [['Time', `${this.t.toFixed(1)} s`], ['A full trade takes', `${trade(this.p.k).toFixed(1)} s`]]; }
+  readout() { return [['Time', `${this.t.toFixed(1)} s`], ['Full trade, left to right', `${trade(this.p.k).toFixed(1)} s`]]; }
   geo(w, h) { const top = headroom(h) + 5, H = h - top; return { top, H, len: H * .56, xa: w * .34, xb: w * .66, y0: top + H * .76, y1: top + H * .92 }; }
   draw(c, w, h) {
     const { top, H, len, xa, xb, y0, y1 } = this.geo(w, h), { a, b, k } = this.p, D = Math.PI / 180, th = this.held ? [a, b] : swing(a, b, k, this.t), at = (x, d, l = len) => [x + Math.sin(d * D) * l, top + Math.cos(d * D) * l], r = clamp(H * .075, 11, 34);

@@ -27,7 +27,8 @@ export default class Tilt extends Sim {
     c.fillStyle = INK; c.fillRect(X(-1), base, X(1) - X(-1), 3);
     c.globalAlpha = .4; line(c, curve(x => -x), small ? 2.5 : 4); line(c, curve(x => -T * entropy(x)), small ? 2.5 : 4); c.globalAlpha = 1;
     line(c, F, small ? 6 : 10);
-    text(c, 'energy', X(-.62), Y(.62) - f, { size: f, align: 'left' }); text(c, '−TS', X(.97), Y(-T * entropy(.97)) - f, { size: f, align: 'right' });
+    const lx = X(.42), ly = top + f; line(c, [[lx, ly], [lx + f * 1.6, ly]], small ? 6 : 10); text(c, 'sum F', lx + f * 2.4, ly, { size: f, align: 'left' });
+    text(c, 'energy U', X(-.62), Y(.62) - f, { size: f, align: 'left' }); text(c, '−TS', X(.97), Y(-T * entropy(.97)) - f, { size: f, align: 'right' });
     const x = this.at, y = Y(free(x, T)), r = small ? 10 : 19, sl = (Y(free(clamp(x + .01, -1, 1), T)) - y) / (X(.01) - X(0)), n = Math.hypot(1, sl);
     dashed(c, X(x), y, X(x), base, 2, .7);
     dot(c, X(x) + sl / n * (r + 3), y - (r + 3) / n, r, { lx: Math.abs(sl) < .02 ? 0 : Math.sign(sl), blink: this.t % 4 > 3.85 });

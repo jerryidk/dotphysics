@@ -39,7 +39,7 @@ export default class Trade extends Sim {
   }
   a() { return sum(this.q, 0, NA); }
   metrics() { const qa = this.a(), qb = this.p.total - qa; return { ...this.p, start: this.p.qa, now: qa, qb, perA: qa / NA, perB: qb / NB, balance: this.p.total * NA / (NA + NB), touch: this.touch }; }
-  readout() { const m = this.metrics(); return [['Quanta, large block', String(m.now)], ['Small block', String(m.qb)]]; }
+  readout() { const m = this.metrics(); return [['Quanta in large block', String(m.now)], ['In small block', String(m.qb)]]; }
   draw(c, w, h) {
     const top = headroom(h) + 4, foot = h < 380 ? 24 : 46, H = h - top - foot, gap = this.p.open ? 0 : w * .07, s = Math.min(H / 12, (w * .9 - gap) / 18), W = s * 18 + gap, x0 = (w - W) / 2, y0 = top + (H - s * 12) / 2;
     const xb = x0 + s * 12 + gap, yb = y0 + s * 3, m = this.metrics();
@@ -50,7 +50,8 @@ export default class Trade extends Sim {
     for (let i = 0; i < NB; i++) cell(NA + i, xb + (i % 6 + .5) * s, yb + (Math.floor(i / 6) + .5) * s);
     const f = h < 380 ? 13 : 17, gapE = m.perB - m.perA, L = clamp(Math.abs(gapE) * s * 2.4, s * 1.2, s * 4), y = yb + s * 6 + (h < 380 ? s * 1.5 : s * 1.6), xm = xb + s * 2;
     if (this.p.open && Math.abs(gapE) > .45) { const d = Math.sign(gapE); arrow(c, xm + d * L / 2, y, xm - d * L / 2, y, h < 380 ? 5 : 9); }
-    text(c, `${m.perA.toFixed(1)} per cell`, x0 + s * 6, y0 + s * 12 + foot * .55, { size: f });
-    text(c, `${m.perB.toFixed(1)} per cell`, xb + (gap ? s * 3 : 4), yb - f, { size: f, align: gap ? 'center' : 'left' });
+    text(c, `large block: ${m.perA.toFixed(1)} per cell`, x0 + s * 6, y0 + s * 12 + foot * .55, { size: f });
+    const own = `${m.perB.toFixed(1)} per cell`, at = { size: f, align: 'left' };
+    if (s * 3 > f * 2.4) { text(c, 'small block:', xb + 6, yb - f * 2.1, at); text(c, own, xb + 6, yb - f * .9, at); } else text(c, `small block: ${own}`, xb + 6, yb - f * .8, at);
   }
 }

@@ -6,12 +6,12 @@ export const veff = (th, lam) => -Math.cos(th) - lam / 2 * Math.sin(th) ** 2;
 export const dveff = (th, lam) => Math.sin(th) - lam * Math.sin(th) * Math.cos(th);
 export const d2veff = (th, lam) => Math.cos(th) - lam * Math.cos(2 * th);
 
-/** Dot rolls in the effective potential of the spinning hoop. */
+/** A ball rolls in the effective potential of the spinning hoop. */
 export default class Valley extends Sim {
   static defaults = { lam: 0 };
   static controls = {
     lam: { type: 'range', label: 'Spin, as ω²R/g', min: 0, max: 3, step: .01, fmt: v => v.toFixed(2) },
-    nudge: { type: 'action', label: 'Push Dot' },
+    nudge: { type: 'action', label: 'Push the ball' },
   };
   init() { this.t = 0; this.a = .5; this.v = 0; }
   act() { this.v += (Math.random() < .5 ? -1 : 1) * 1.6; }
@@ -27,8 +27,9 @@ export default class Valley extends Sim {
   draw(c, w, h) {
     const { top, H, X, Y } = this.geo(w, h), l = this.p.lam, n = 120, f = a => veff(a, l);
     c.fillStyle = INK; c.beginPath(); c.moveTo(0, h); for (let i = 0; i <= n; i++) { const a = (i / n * 2 - 1) * Math.PI; c.lineTo(X(a), Y(f(a))); } c.lineTo(w, h); c.fill();
-    trace(c, [[X(0), top + 6], [X(0), Y(f(0))]], { width: 2, dash: [2, 8] });
+    trace(c, [[X(0), top + 22], [X(0), Y(f(0))]], { width: 2, dash: [2, 8] });
     for (const d of [-120, -60, 60, 120]) { text(c, `${num(d, 0)}°`, X(d * Math.PI / 180), h - 12, { size: 13, fill: '#fff' }); } text(c, 'bottom', X(0), h - 12, { size: 13, fill: '#fff' });
+    text(c, 'height: effective potential', X(0), top + 9, { size: 13 });
     const a = this.a, r = clamp(H * .07, 10, 24), s = -dveff(a, l) * H * .25 * Math.PI * 2 / w, k = Math.hypot(1, s);
     // Dot touches the slope, so its centre sits along the normal.
     dot(c, X(a) - s * r / k * -1, Y(f(a)) - r / k, r, { fill: '#fff', eye: INK, lx: clamp(this.v, -1, 1), blink: this.t % 4 > 3.85 });

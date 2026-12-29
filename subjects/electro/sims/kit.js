@@ -1,4 +1,4 @@
-import { INK, disc } from '../../../js/core/sim.js';
+import { INK, clamp, disc, text } from '../../../js/core/sim.js';
 
 /** A straight arrow with a solid head. */
 export function arrow(c, x0, y0, x1, y1, width = 3, fill = INK) {
@@ -13,6 +13,12 @@ export function charge(c, x, y, r, q, fill = INK, sign = '#fff') {
   disc(c, x, y, r, fill); c.fillStyle = sign;
   c.fillRect(x - r * .55, y - r * .13, r * 1.1, r * .26);
   if (q > 0) c.fillRect(x - r * .13, y - r * .55, r * .26, r * 1.1);
+}
+/** A short label on a white plate, readable on top of any drawing. Give w, the stage width, to keep it on stage. */
+export function tag(c, s, x, y, { size = 12, w } = {}) {
+  c.font = `600 ${size}px "Instrument Sans", system-ui, sans-serif`;
+  const half = c.measureText(s).width / 2 + 5, X = w ? clamp(x, half + 4, w - half - 4) : x;
+  c.fillStyle = '#fff'; c.beginPath(); c.roundRect(X - half, y - size * .75, 2 * half, size * 1.5, 4); c.fill(); text(c, s, X, y, { size });
 }
 /** Minus sign that matches the typeface. */
 export const num = (v, d = 2) => (Math.abs(v) < .5 * 10 ** -d ? 0 : v).toFixed(d).replace('-', '−');

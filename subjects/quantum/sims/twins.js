@@ -1,6 +1,6 @@
 import { Sim, INK, PALE, calm, clamp, dialAngle, disc, dot, filter, headroom, lerp, pct, rad, text } from '../../../js/core/sim.js';
 
-/** Chance that entangled photons give the same answer at filters `a` and `b`. */
+/** Chance that entangled photons give the same result at filters `a` and `b`. */
 export const agree = (a, b) => Math.cos(rad(a - b)) ** 2;
 
 const ALICE = [0, 45];
@@ -43,7 +43,7 @@ export default class Twins extends Sim {
   }
   metrics() { return { n: this.n, rate: this.n ? this.good / this.n : 0, exact: this.p.mode === 'game' ? winChance(this.p.b0, this.p.b1) : agree(0, this.p.diff), ...this.p }; }
   readout() {
-    return [[this.p.mode === 'game' ? 'Rounds won' : 'Same answer', this.n ? `${(100 * this.good / this.n).toFixed(this.n > 500 ? 1 : 0)}%` : '–'], [this.p.mode === 'game' ? 'Rounds' : 'Pairs', this.n.toLocaleString('en')]];
+    return [[this.p.mode === 'game' ? 'Rounds won' : 'Same result', this.n ? `${(100 * this.good / this.n).toFixed(this.n > 500 ? 1 : 0)}%` : '–'], [this.p.mode === 'game' ? 'Rounds' : 'Pairs', this.n.toLocaleString('en')]];
   }
   geo(w, h) { const top = headroom(h), H = h - top, r = Math.min(w * .125, H * .2, 92); return { top, H, r, cy: top + H * .36, ax: Math.max(r + 18, w * .19), bx: w - Math.max(r + 18, w * .19) }; }
   drag(px, py, w, h, start) {
@@ -64,11 +64,12 @@ export default class Twins extends Sim {
       dot(c, lerp(cx - rr, ax, u), cy, rr, { lx: -1 }); dot(c, lerp(cx + rr, bx, u), cy, rr, { lx: 1 });
     } else { dot(c, cx - rr * 1.05, cy, rr, { lx: .8, blink: this.t % 4 > 3.85 }); dot(c, cx + rr * 1.05, cy, rr, { lx: -.8, blink: this.t % 4 > 3.85 }); }
     const say = (x, v, side) => {
-      const y = cy + r + 34;
-      if (game) text(c, `${side ? 'Bob' : 'Alice'}: ${this.coin[side] ? 'tails' : 'heads'}`, x, cy - r - 22, { size: 14 });
-      if (!this.last) return text(c, game ? '' : `${side ? this.p.diff : 0}°`, x, y, { size: 16 });
-      c.fillStyle = v ? INK : '#fff'; c.beginPath(); c.roundRect(x - 34, y - 16, 68, 32, 16); c.fill();
-      text(c, v ? 'Pass' : 'Block', x, y, { size: 14, fill: v ? '#fff' : INK });
+      // On a low stage the results go beside the filters, clear of the bar.
+      const low = h < 300, px = low ? x + (side ? -1 : 1) * (r + 34) : x, y = low ? cy : cy + r + 30, half = low ? 27 : 34, deg = `${side ? b : a}°`;
+      text(c, game ? `${side ? 'Bob' : 'Alice'}: ${this.coin[side] ? 'tails' : 'heads'}, ${deg}` : `${side ? 'right' : 'left'} filter, ${deg}`, x, cy - r - 20, { size: w < 500 ? 13 : 14 });
+      if (!this.last) return;
+      c.fillStyle = v ? INK : '#fff'; c.beginPath(); c.roundRect(px - half, y - 16, half * 2, 32, 16); c.fill();
+      text(c, v ? 'Pass' : 'Block', px, y, { size: 14, fill: v ? '#fff' : INK });
     };
     say(ax, this.last?.left, 0); say(bx, this.last?.right, 1);
 
@@ -78,11 +79,11 @@ export default class Twins extends Sim {
       c.fillStyle = PALE; c.beginPath(); c.roundRect(pad, by, bw, 24, 12); c.fill();
       c.fillStyle = INK; c.beginPath(); c.roundRect(pad, by, Math.max(24, bw * rate), 24, 12); c.fill();
       c.fillStyle = INK; c.fillRect(X(.75) - 2, by - 14, 4, 14); c.fillStyle = '#fff'; c.fillRect(X(.75) - 2, by, 4, 24);
-      text(c, 'Classical limit 75%', X(.75), by - 26, { size: 14 });
+      text(c, 'best plan made in advance: 75%', Math.min(X(.75), w - 112), by - 24, { size: 13 });
     } else {
       const n = 60, s = bw / n;
       this.log.forEach((ok, i) => { c.fillStyle = ok ? INK : 'rgba(255,255,255,.85)'; c.fillRect(pad + i * s, by, Math.max(2, s - 2), 24); });
-      if (this.n) text(c, 'Dark means the twins agreed', cx, by - 18, { size: 14 });
+      if (this.n) text(c, 'black: same result, white: different', cx, by - 18, { size: 14 });
     }
   }
 }

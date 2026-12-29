@@ -37,7 +37,7 @@ export default class Bomb extends Sim {
     else { c.lineWidth = 4; c.setLineDash([4, 7]); c.beginPath(); c.arc(xb, y0, 22, 0, 7); c.stroke(); c.setLineDash([]); text(c, 'dud', xb, y0); }
     const lit = k => this.last?.end === k && this.t - this.last.at < .35;
     c.fillStyle = lit('bright') ? '#fff' : PALE; c.fillRect(w - 30, y0 - 22, 24, 44); c.fillStyle = lit('dark') ? '#fff' : PALE; c.fillRect(x1 - 22, top - 2, 44, 20);
-    text(c, 'bright', w - 8, y0 + 38, { align: 'right' }); text(c, 'dark', x1 + 30, top + 10, { align: 'left' });
+    text(c, 'bright port', w - 8, y0 + 38, { align: 'right' }); text(c, 'dark port', x1 + 30, top + 10, { align: 'left' });
     if (this.fly) {
       const u = this.fly.u, end = this.fly.end, seg = Math.min(4, u * 5), leg = Math.floor(seg), v = seg - leg, g = { alpha: .8 };
       // One photon, both paths, until something records where it is.

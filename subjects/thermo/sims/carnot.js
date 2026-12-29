@@ -21,7 +21,7 @@ export default class Carnot extends Sim {
     c.fillRect(x0 - 3, base, w * .96 - x0, 3); c.fillRect(x0 - 3, top, 3, base - top);
     text(c, `${Th} K`, x0 - 8, yh, { size: f, align: 'right' }); if (yc - yh > f) text(c, `${Tc} K`, x0 - 8, Math.min(yc, base - f * .6), { size: f, align: 'right' });
     if (yc - yh > f * 1.6) text(c, 'work', (x0 + x1) / 2, (yh + yc) / 2, { size: small ? 16 : 30, weight: 700, fill: '#fff' });
-    if (base - yc > f * 1.4) text(c, 'waste', (x0 + x1) / 2, (base + yc) / 2, { size: small ? 16 : 30, weight: 700 });
+    if (base - yc > f * 1.4) text(c, 'waste heat', (x0 + x1) / 2, (base + yc) / 2, { size: small ? 16 : 30, weight: 700 });
     text(c, 'temperature', x0 + 8, top + f * .6, { size: f, align: 'left' }); text(c, 'entropy →', x1, base + f, { size: f, align: 'right' });
     // Dot runs the cycle clockwise.
     const W = x1 - x0, H = yc - yh, L = 2 * (W + H); let s = this.t * L / 6 % L, x, y, lx = 0, ly = 0;

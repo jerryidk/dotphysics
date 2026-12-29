@@ -19,7 +19,7 @@ export default class Align extends Sim {
   init() { this.t = 0; }
   step(dt) { this.t += dt; }
   metrics() { const v = unit(this.p.dir), w = times(matrix(this.p.d), v), off = miss(this.p.dir, this.p.d); return { ...this.p, off, w2: v[0] * w[0] + v[1] * w[1], hit: Math.abs(off) < 1 }; }
-  readout() { const m = this.metrics(); return [['Angle between them', `${Math.abs(m.off).toFixed(1)}°`], ['Stretch', m.hit ? m.w2.toFixed(2) : '–']]; }
+  readout() { const m = this.metrics(); return [['Angle between v and Kv', `${Math.abs(m.off).toFixed(1)}°`], ['Stretch', m.hit ? m.w2.toFixed(2) : '–']]; }
   geo(w, h) { const top = headroom(h), H = h - top, u = Math.min(H * .205, w * .13); return { top, H, u, x: w * .36, y: top + H * .52 }; }
   drag(px, py, w, h) { const g = this.geo(w, h); let a = Math.atan2(g.y - py, px - g.x) * 180 / Math.PI; if (a < 0) a += 180; this.set({ dir: Math.round(a * 2) / 2 }); }
   draw(c, w, h) {
@@ -30,7 +30,7 @@ export default class Align extends Sim {
     c.strokeStyle = INK; c.lineWidth = 2; c.setLineDash([3, 7]); c.beginPath(); c.arc(x, y, u, 0, TAU); c.stroke(); c.setLineDash([]);
     arrow(c, x, y, x + k[0] * u, y - k[1] * u, clamp(u * .14, 6, 14), '#fff'); arrow(c, x, y, x + v[0] * u, y - v[1] * u, clamp(u * .1, 5, 10)); disc(c, x, y, 5);
     const a = this.p.dir * Math.PI / 180, L = u * 1.28; text(c, 'v', x + Math.cos(a + .3) * L, y - Math.sin(a + .3) * L, { size: 17 }); const b = Math.atan2(k[1], k[0]), M = Math.hypot(...k) * u; text(c, 'Kv', clamp(x + Math.cos(b) * (M + 18), 14, w), clamp(y - Math.sin(b) * (M + 16), top + 8, h - 10), { size: 17 });
-    if (H > 220) { text(c, 'left', x + u * 2.5, y + 14, { size: 13, align: 'right' }); text(c, 'right', x + 8, y - u * 2.3, { size: 13, align: 'left' }); }
+    const long = H > 170 ? ' pendulum' : ''; text(c, `left${long}`, x + u * 2.5, y + 13, { size: 13, align: 'right' }); text(c, `right${long}`, x + 8, y - u * 2.3, { size: 13, align: 'left' });
     // The same two numbers as two pendulums.
     const px = [w * .765, w * .9], ty = top + H * .2, len = H * .45, r = clamp(w * .026, 9, 20), amp = Math.min(.35, (px[1] - px[0] - 2 * r) / 2 / len) * Math.cos(this.t * 3.1);
     c.fillStyle = INK; c.fillRect(px[0] - w * .06, ty - 3, px[1] - px[0] + w * .12, 6);

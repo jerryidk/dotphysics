@@ -1,4 +1,4 @@
-import { Sim, INK, PALE, clamp, dot, headroom, lerp, text } from '../../../js/core/sim.js';
+import { Sim, INK, PALE, clamp, disc, headroom, lerp, text } from '../../../js/core/sim.js';
 
 /**
  * The shooting method for a particle in a box, with E in units of the lowest level.
@@ -23,7 +23,8 @@ export default class Shoot extends Sim {
     c.stroke();
     const r = clamp(H * .05, 11, 22), ey = y - A * miss;
     if (!fits) { c.lineWidth = 3; c.setLineDash([2, 8]); c.beginPath(); c.moveTo(x1 - 14, y); c.lineTo(x1 - 14, ey); c.stroke(); c.setLineDash([]); }
-    dot(c, x1 - (fits ? r : 0), ey, r, { ly: fits ? 0 : Math.sign(miss), lx: -1, blink: this.t % 4 > 3.85 });
-    text(c, fits ? 'It fits' : 'Misses the wall', w / 2, top + H * .92 + 14 > h - 8 ? top + H * .86 : top + H * .86, { size: 16 });
+    disc(c, x1, ey, r * .7);
+    text(c, 'ψ = 0', x0 + 8, y + 14, { align: 'left', size: 13 }); text(c, 'wall', x0 + 6, top + H * .08 + 10, { align: 'left', size: 13 }); text(c, 'wall', x1 - 6, top + H * .08 + 10, { align: 'right', size: 13 });
+    text(c, fits ? 'This energy fits' : 'This energy does not fit', w / 2, top + H * .88, { size: h < 380 ? 13 : 16 });
   }
 }

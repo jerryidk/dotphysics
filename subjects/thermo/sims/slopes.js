@@ -28,7 +28,7 @@ export default class Slopes extends Sim {
     const span = TOTAL * .15, tan = (s, k) => line(c, [[X(q - span), Y(s - k * span)], [X(q + span), Y(s + k * span)]], h < 380 ? 6 : 10);
     tan(m.sa, m.ba); tan(m.sb, -m.bb);
     dot(c, X(q), Y(m.s) - (h < 380 ? 9 : 16), h < 380 ? 9 : 16, { lx: Math.sign(m.ba - m.bb) * (Math.abs(m.ba - m.bb) > .03), blink: this.t % 4 > 3.85 });
-    text(c, 'A', X(TOTAL) - f, Y(fa(TOTAL)) + f * 1.3, { size: f + 3 }); text(c, 'B', X(0) + f, Y(fb(0)) + f * 1.3, { size: f + 3 });
+    text(c, 'entropy of A', X(TOTAL) - 6, Y(fa(TOTAL)) + f * 2.7, { size: f, align: 'right' }); text(c, 'entropy of B', X(45), Y(fb(45)) + f * 1.6, { size: f }); text(c, 'A + B', X(TOTAL * .55), Y(fa(TOTAL * .55) + fb(TOTAL * .55)) + f * 1.1, { size: f });
     text(c, 'all energy in B', x0, base + f, { size: f, align: 'left' }); text(c, 'all energy in A', x0 + ww, base + f, { size: f, align: 'right' });
   }
 }

@@ -11,9 +11,9 @@ const steps = label => ({ type: 'range', label, min: -2, max: 3, step: 1, fmt: v
 export default class Cell extends Sim {
   static defaults = { p: 1, q: 0, r: 0, s: 1, basis: false };
   static controls = {
-    p: steps('First arrow: steps to the right'), q: steps('First arrow: steps up the slope'),
-    r: steps('Second arrow: steps to the right'), s: steps('Second arrow: steps up the slope'),
-    basis: { type: 'toggle', label: 'Put two atoms at every point' },
+    p: steps('a₁: steps to the right'), q: steps('a₁: steps up the slope'),
+    r: steps('a₂: steps to the right'), s: steps('a₂: steps up the slope'),
+    basis: { type: 'toggle', label: 'Two atoms for every lattice point' },
   };
   init() { this.t = 0; }
   step(dt) { this.t += dt; }

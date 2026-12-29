@@ -1,14 +1,16 @@
 // TeX rendering, tappable symbols and the card that explains them.
-let katex, glossary = {}, card;
+let katex, glossary = {}, here = {}, card;
 
 export async function loadMath() { katex ??= (await import('../../vendor/katex/katex.js')).default; return katex; }
 export const useGlossary = g => { glossary = g; };
+/** What each symbol stands for in the current lesson, from its bridge step. */
+export const useHere = (map = []) => { here = Object.fromEntries(map); };
 
 // \g{key}{tex} marks tex as a symbol the learner can tap.
 export const OPTIONS = { throwOnError: false, strict: false, trust: c => c.command === '\\htmlData', macros: { '\\g': '\\htmlData{g=#1}{#2}' } };
 export const tex = (s, display = false) => katex.renderToString(s, { ...OPTIONS, displayMode: display });
-/** Text with $inline$ and $$display$$ maths. */
-export const rich = s => (s && s.includes('$') ? s.replace(/\$\$([\s\S]+?)\$\$|\$([^$]+)\$/g, (_, d, i) => (d ? `<span class="eq">${tex(d, true)}</span>` : tex(i))) : s ?? '');
+/** Text with $inline$ and $$display$$ maths. Keeps punctuation on the line of the symbol before it. */
+export const rich = s => (s && s.includes('$') ? s.replace(/\$\$([\s\S]+?)\$\$|\$([^$]+)\$([.,;:?!)’]*)/g, (_, d, i, end) => (d ? `<span class="eq">${tex(d, true)}</span>` : end && i.length < 30 ? `<span class="nb">${tex(i)}${end}</span>` : tex(i) + end)) : s ?? '');
 
 /** Makes symbols reachable by keyboard and shrinks equations that are too wide. */
 export function settle(root) {
@@ -24,7 +26,7 @@ export function closeGloss() { card?.remove(); card = null; }
 function openGloss(el) {
   const g = glossary[el.dataset.g]; closeGloss(); if (!g) return;
   card = document.createElement('div'); card.className = 'gloss'; card.setAttribute('role', 'status');
-  card.innerHTML = `<div class="big">${tex(g.tex)}</div><p><b>“${g.say}”</b></p><p>${rich(g.means)}</p>`;
+  card.innerHTML = `<div class="big">${tex(g.tex)}</div><p><b>“${g.say}”</b></p><p>${rich(g.means)}</p>${here[el.dataset.g] ? `<p class="here"><b>In the lab:</b> ${rich(here[el.dataset.g])}</p>` : ''}`;
   document.body.append(card);
   const b = el.getBoundingClientRect(), c = card.getBoundingClientRect();
   card.style.left = `${Math.max(12, Math.min(innerWidth - c.width - 12, b.left + b.width / 2 - c.width / 2))}px`;

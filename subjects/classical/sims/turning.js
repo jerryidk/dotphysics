@@ -1,4 +1,4 @@
-import { Sim, PALE, TAU, clamp, disc, dot, headroom } from '../../../js/core/sim.js';
+import { Sim, PALE, TAU, clamp, disc, dot, headroom, text } from '../../../js/core/sim.js';
 import { rk4, trace } from './kit.js';
 
 export const GM = 4 * Math.PI ** 2; // AU³/yr², one solar mass
@@ -28,7 +28,7 @@ export default class Turning extends Sim {
   draw(c, w, h) {
     const top = headroom(h), bar = h - 16, S = bar - 14 - top, cx = w / 2, cy = top + S / 2, u = S * .48 / this.far, P = ([r, f]) => [cx + Math.cos(f) * r * u, cy - Math.sin(f) * r * u], k = this.at();
     disc(c, cx, cy, S * .5, PALE); trace(c, this.path.slice(0, k + 1).map(P), { width: 2, alpha: .5 }); trace(c, this.path.slice(Math.max(0, k - 25), k + 1).map(P), { width: 5 });
-    trace(c, [[cx, cy], P(this.path[k])], { width: 2, dash: [2, 7] }); trace(c, [[cx, cy], [cx + S * .5, cy]], { width: 1.5, alpha: .5 }); disc(c, cx, cy, clamp(S * .035, 6, 15), '#fff');
+    trace(c, [[cx, cy], P(this.path[k])], { width: 2, dash: [2, 7] }); trace(c, [[cx, cy], [cx + S * .5, cy]], { width: 1.5, alpha: .5 }); text(c, 'angle 0°', cx + S * .5 + 8, cy, { size: 13, align: 'left' }); disc(c, cx, cy, clamp(S * .035, 6, 15), '#fff');
     dot(c, ...P(this.path[k]), clamp(S * .035, 8, 16), { blink: this.clock % 4 > 3.85 }); c.fillStyle = PALE; c.fillRect(w * .06, bar - 3, w * .88, 6); disc(c, w * (.06 + .88 * this.p.t / MAX), bar, 8);
   }
 }

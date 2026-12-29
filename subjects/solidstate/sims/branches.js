@@ -13,13 +13,13 @@ export default class Branches extends Sim {
     q: { type: 'range', label: 'Wave number k', min: 0, max: 2, step: .01, fmt: v => `${v.toFixed(2)} π/a` },
     two: { type: 'toggle', label: 'Two kinds of atom' },
     ratio: { type: 'range', label: 'Heavy mass, compared with the light one', min: 1, max: 5, step: .1, fmt: v => `${v.toFixed(1)}×` },
-    upper: { type: 'toggle', label: 'Ride the upper branch' },
+    upper: { type: 'toggle', label: 'Choose a wave on the upper branch' },
   };
   init() { this.t = 0; }
   step(dt) { this.t += dt; }
   metrics() { const { q, two, ratio, upper } = this.p, [lo, hi] = pair(1, ratio), w = two ? pair(q, ratio)[+upper] : single(q); return { q, two, ratio, upper, w, lo, hi, gap: hi - lo }; }
   readout() { const m = this.metrics(); return [['k', `${m.q.toFixed(2)} π/a`], ['Frequency ω', m.w.toFixed(2)]]; }
-  geo(w, h) { const top = headroom(h), H = h - top; return { top, H, x0: w * .08, x1: w * .95, base: top + H * .6, hh: H * .56 }; }
+  geo(w, h) { const top = headroom(h), H = h - top; const b = Math.min(H * .6, H * .72 - 28); return { top, H, x0: w * .08, x1: w * .95, base: top + b, hh: b - H * .04 }; }
   drag(px, py, w, h) { const { x0, x1 } = this.geo(w, h); if (this.enabled?.includes('q')) this.set({ q: Math.round(clamp((px - x0) / (x1 - x0), 0, 1) * 200) / 100 }); }
   draw(c, w, h) {
     const { top, H, x0, x1, base, hh } = this.geo(w, h), { q, two, ratio, upper } = this.p, X = k => lerp(x0, x1, k / 2), Y = v => base - hh * v / 2.15, m = this.metrics();
@@ -31,7 +31,8 @@ export default class Branches extends Sim {
     if (two) { curve(k => pair(k, ratio)[0], upper ? 3 : 6); curve(k => pair(k, ratio)[1], upper ? 6 : 3); } else curve(single, 6);
     c.font = '600 13px "Instrument Sans", system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillStyle = INK;
     c.textAlign = 'center'; c.fillText('π/a', X(1), base + 13); c.textAlign = 'right'; c.fillText('2π/a', X(2), base + 13); c.textAlign = 'left'; c.fillText('0', X(0) - 4, base + 13);
-    c.fillText('first zone', X(0) + 8, base - hh + 12);
+    c.textAlign = 'right'; if (!two || hh > 90) c.fillText('first zone', X(1) - 7, base - 9); c.textAlign = 'center'; c.fillText('wave number k', X(.5), base + 13); c.fillText('ω', X(0) - 13, base - hh + 8);
+    if (two && Y(m.lo) - Y(m.hi) > 17) c.fillText('no waves', X(1.5), (Y(m.lo) + Y(m.hi)) / 2 + 1);
     c.fillStyle = INK; c.globalAlpha = .4; c.fillRect(X(q) - 1, base - hh, 2, hh); c.globalAlpha = 1;
     dot(c, X(q), Y(m.w), clamp(H * .035, 9, 16), { ly: .5 });
     // The atoms, with the wave through them. Dashed: the wave with k smaller by 2π/a.

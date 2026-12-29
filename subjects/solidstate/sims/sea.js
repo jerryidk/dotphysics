@@ -1,4 +1,4 @@
-import { Sim, INK, PALE, clamp, disc, dot, headroom } from '../../../js/core/sim.js';
+import { Sim, INK, PALE, clamp, disc, dot, headroom, text } from '../../../js/core/sim.js';
 import { H2M, HBAR, KB_EV, ME } from './constants.js';
 
 /*
@@ -25,9 +25,9 @@ export default class Sea extends Sim {
   init() { this.t = 0; this.shown = this.p.N; }
   step(dt) { this.t += dt; }
   metrics() { const { N, T } = this.p; return { N, T, v: speed(kf(N)), stirred: stirred(N, T) }; }
-  readout() { const m = this.metrics(); return [['Top speed at zero', `${Math.round(m.v / 1e4) * 10} km/s`], ['Stirred by heat', m.T ? `${(m.stirred * 100).toFixed(1)}%` : 'none']]; }
+  readout() { const m = this.metrics(); return [['Top speed at 0 K', `${Math.round(m.v / 1e4) * 10} km/s`], ['Lifted by heat', m.T ? `${(m.stirred * 100).toFixed(1)}%` : 'none']]; }
   draw(c, w, h) {
-    const top = headroom(h), H = h - top, x = w / 2, y = top + H / 2, { N, T } = this.p, s = Math.min(H / 20.4, w / 22), t = KB_EV * T, mu = level(N, t), R = kf(N) / D * s;
+    const top = headroom(h), H = h - top - 24, x = w / 2, y = top + H / 2, { N, T } = this.p, s = Math.min(H / 20.4, w / 22), t = KB_EV * T, mu = level(N, t), R = kf(N) / D * s;
     c.fillStyle = PALE; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill();
     c.save(); c.beginPath(); c.rect(0, top, w, H); c.clip();
     c.strokeStyle = INK; const r = s * .36;
@@ -38,6 +38,7 @@ export default class Sea extends Sim {
     });
     c.lineWidth = 2; c.globalAlpha = .5; c.beginPath(); c.moveTo(0, y); c.lineTo(x - R - s, y); c.moveTo(x + R + s, y); c.lineTo(w, y); c.stroke(); c.globalAlpha = 1;
     c.restore();
+    text(c, w < 500 ? 'black: taken by electrons · centre: at rest · rim: fast' : 'each circle is a state, black when taken by electrons · centre: at rest · rim: fast', w / 2, h - 11, { size: w < 500 ? 12.5 : 14 });
     const e = clamp(s * 1.05, 9, 26); dot(c, x, y, e, { fill: '#fff', eye: INK, blink: this.t % 4 > 3.85 });
     // The fastest one, with its speed drawn as an arrow.
     const a = -.5, X = x + Math.cos(a) * R, Y = y + Math.sin(a) * R, len = clamp(R * .42, 12, w * .2), k = clamp(H * .03, 9, 18);

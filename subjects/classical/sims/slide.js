@@ -13,7 +13,7 @@ const N = 600;
 export default class Slide extends Sim {
   static defaults = { sag: 0, skew: 0 };
   static controls = {
-    go: { type: 'action', label: 'Let Dot slide' },
+    go: { type: 'action', label: 'Let the ball slide' },
     sag: { type: 'range', label: 'Sag', min: 0, max: 1.2, step: .1, fmt: v => `${v.toFixed(1)} m` },
     skew: { type: 'range', label: 'Steeper at the start', min: 0, max: .3, step: .1, fmt: v => v.toFixed(1) },
   };

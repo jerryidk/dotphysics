@@ -150,3 +150,9 @@ test('thermo: trapped Bose gas, by adding up levels', () => {
   for (let j = 1; j < 4000; j++) n += (j + 1) * (j + 2) / 2 / Math.expm1(q * j); // finite clouds hold a few per cent more
   assert.ok(n / N > 1 && n / N < 1.07, `${n / N}`); near(spread(1e-7, w, 0), Math.sqrt(95.68e-7) / w, 1e-9);
 });
+
+test('thermo: scenes that start mixed really are mixed, and drop what came before', () => {
+  const m = new Mixing({ N: 100 }); assert.equal(m.left(), 100); m.set({ mixed: true }); assert.ok(m.left() > 20 && m.left() < 80);
+  const l = new Ladder({ mean: 1, run: true, mixed: true }), n = l.count(q => q === 0);
+  assert.ok(n > 40 && n < 80, `${n}`); assert.equal(l.q.reduce((a, b) => a + b), ATOMS);
+});

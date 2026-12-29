@@ -1,5 +1,5 @@
 import { Sim, INK, PALE, TAU, clamp, disc, dot, headroom } from '../../../js/core/sim.js';
-import { num } from './kit.js';
+import { num, tag } from './kit.js';
 
 /** A long coil of radius 1 seen end on, with B = 1 inside and 0 outside. g adds the gradient of χ = g x y. */
 export const potential = (x, y, g = 0) => { const k = .5 / Math.max(1, x * x + y * y); return [-k * y + g * y, k * x + g * x]; };
@@ -30,6 +30,7 @@ export default class Gauge extends Sim {
       for (let k = 0; k < N; k++) { [ax, ay] = potential(X, Y, g); const f = Math.min(1, .75 / (Math.hypot(ax, ay) || 1)) * .95 * d / N * 1.5; X += ax * f; Y += ay * f; c.lineTo(x + u * X, y - u * Y); }
       c.stroke(); const s = Math.hypot(ax, ay); if (s > .1) disc(c, x + u * X, y - u * Y, c.lineWidth * 1.15);
     }
+    const small = { size: w < 500 ? 11 : 14, w }; tag(c, 'coil: B = 1', x, y, small); tag(c, 'outside: B = 0', w * .12, h - 14, small);
     c.lineCap = 'butt'; const R = u * r; c.lineWidth = 8; c.strokeStyle = INK; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke(); c.lineWidth = 4; c.strokeStyle = '#ffd9cf'; c.stroke();
     const a = this.t * .7 / Math.max(.6, r) % TAU; dot(c, x + R * Math.cos(a), y - R * Math.sin(a), clamp(u * .13, 9, 20), { lx: -Math.sin(a), ly: -Math.cos(a), blink: this.t % 4 > 3.85 });
   }

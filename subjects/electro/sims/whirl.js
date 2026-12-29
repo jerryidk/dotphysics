@@ -1,5 +1,5 @@
 import { Sim, INK, PALE, TAU, clamp, disc, dot, headroom } from '../../../js/core/sim.js';
-import { num } from './kit.js';
+import { num, tag } from './kit.js';
 
 /*
  * Long thick wires seen end on, radius WIRE, with the current spread evenly. Positive current
@@ -16,14 +16,14 @@ export default class Whirl extends Sim {
     px: { type: 'range', label: 'Wheel, left to right', min: -3, max: 3, step: .05, fmt: v => num(v, 1) },
     py: { type: 'range', label: 'Wheel, up and down', min: -1.6, max: 1.6, step: .05, fmt: v => num(v, 1) },
     R: { type: 'range', label: 'Size of the lap', min: .9, max: 2, step: .01, fmt: v => `${v.toFixed(2)} cm radius` },
-    I2: { type: 'range', label: 'Current in the second wire', min: -20, max: 20, step: 1, fmt: v => `${num(v, 0)} A` },
+    I2: { type: 'range', label: 'Current in the right wire', min: -20, max: 20, step: 1, fmt: v => `${num(v, 0)} A` },
   };
   init() { this.t = 0; this.turn = 0; this.lapAt = 0; }
   get wires() { return [[this.p.I1, this.p.x1], ...(this.p.tool === 'cable' ? [[this.p.I2, this.p.x2]] : [])]; }
   spin() { return lap(this.wires, this.p.px, this.p.py, WHEEL, 120) / (Math.PI * WHEEL ** 2) / 2; }
   step(dt) { this.t += dt; if (this.p.tool === 'wheel') this.turn += this.spin() * dt * .8; else this.lapAt = (this.lapAt + dt * 1.1 / this.p.R) % TAU; }
   metrics() { const [bx, by] = magnetic(this.wires, this.p.px, this.p.py); return { ...this.p, spin: this.spin(), B: Math.hypot(bx, by), total: lap(this.wires, 0, 0, this.p.R), length: TAU * this.p.R }; }
-  readout() { const m = this.metrics(); return this.p.tool === 'wheel' ? [['Field at the wheel', num(m.B, 2)], ['Spin of the wheel', num(m.spin, 2)]] : [['Length of one lap', `${m.length.toFixed(1)} cm`], ['Collected in one lap', num(m.total, 1)]]; }
+  readout() { const m = this.metrics(); if (this.p.tool === 'none') return [['Current towards you', `${num(this.p.I1, 0)} A`]]; return this.p.tool === 'wheel' ? [['Field at the wheel', num(m.B, 2)], ['Spin of the wheel', num(m.spin, 2)]] : [['Length of one lap', `${m.length.toFixed(1)} cm`], ['Circulation, one lap', `${num(m.total, 1)} A`]]; }
   geo(w, h) { const top = headroom(h), H = h - top; return { u: Math.min(w / 6.6, H / 4.5), x: w / 2, y: top + H / 2 }; }
   drag(px, py, w, h) {
     const { u, x, y } = this.geo(w, h), X = (px - x) / u, Y = (y - py) / u, q = v => Math.round(v * 20) / 20;
@@ -43,6 +43,8 @@ export default class Whirl extends Sim {
       const cx = bx / B, cy = -by / B;
       for (const [s, f] of [[-1, '#fff'], [1, INK]]) { c.fillStyle = f; c.beginPath(); c.moveTo(px + s * cx * L, py + s * cy * L); c.lineTo(px - cy * W, py + cx * W); c.lineTo(px + cy * W, py - cx * W); c.fill(); }
     }
+    for (const [I, a] of this.wires) tag(c, `${num(I, 0)} A`, x + u * a, y + u * WIRE + 13, { size: w < 500 ? 11 : 14 });
+    if (p.tool === 'none') return;
     if (p.tool === 'wheel') {
       const X = x + u * p.px, Y = y - u * p.py, r = u * WHEEL * 1.25; disc(c, X, Y, r * 1.12, '#fff'); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
       for (let k = 0; k < 4; k++) { const a = -this.turn + k * TAU / 4; c.lineWidth = r * .26; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + r * .8 * Math.cos(a), Y + r * .8 * Math.sin(a)); c.stroke(); if (!k) { disc(c, X + r * .74 * Math.cos(a), Y + r * .74 * Math.sin(a), r * .3); disc(c, X + r * .74 * Math.cos(a), Y + r * .74 * Math.sin(a), r * .14, '#fff'); } }

@@ -44,5 +44,12 @@ export default class Bragg extends Sim {
     const R = clamp(H * .055, 11, 24);
     dot(c, x + end * Math.cos(a), y - end * Math.sin(a), R * (1 + .35 * I), { lx: -Math.cos(a), ly: Math.sin(a), blink: I < .5 && this.t % 4 > 3.85 });
     c.restore();
+    // Names, beside each beam's end where there is room, otherwise above the beam.
+    for (const [dir, name] of [[-1, 'incoming beam'], [1, 'detector']]) {
+      const size = { size: w < 500 ? 13 : 15 }, long = name.length * size.size * .58, half = Math.max(R * 1.35, dir < 0 || I >= .02 ? wide / 2 : 0), side = end * Math.cos(a) + half / Math.sin(a) + 8;
+      if (side + long + 4 < w / 2) { text(c, name, x + dir * side, y - end * Math.sin(a), { ...size, align: dir < 0 ? 'right' : 'left' }); continue; }
+      const out = Math.min(w / 2 - 6, (H * .5 - half / Math.cos(a) - 12) / Math.tan(a));
+      text(c, name, x + dir * (out - long / 2), y - out * Math.tan(a) - half / Math.cos(a) - 10, size);
+    }
   }
 }

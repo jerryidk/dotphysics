@@ -33,6 +33,6 @@ export default class Neutron extends Sim {
     const wd = X(.05) - X(0) - 1; for (const k in this.data) { const r = this.data[k]; let m = 8; for (const v of r) m = Math.max(m, v); for (let j = 0; j < r.length; j += 3) { const v = (r[j] + (r[j + 1] ?? 0) + (r[j + 2] ?? 0)) / 3 / m; if (v < .06) continue; c.globalAlpha = Math.min(1, v * 1.2); c.fillRect(X(k / 20) - wd / 2, Y((j + 2) * STEP), wd, hh * STEP * 3 / TOP + .5); } } c.globalAlpha = 1;
     const row = this.row(); let m = 12; for (const v of row) m = Math.max(m, v); c.beginPath(); c.moveTo(s0, y1); row.forEach((v, j) => c.lineTo(s0 + (s1 - s0) * .95 * v / m, Y(j * STEP))); c.lineTo(s0, y1 - hh); c.fill();
     const y = Y(this.p.E); c.globalAlpha = .55; c.fillRect(x0, y - 1, s1 - x0, 2); c.globalAlpha = 1; const R = clamp(H * .04, 9, 18); dot(c, s1 - R, y, R, { lx: -1, blink: this.t % 4 > 3.85 });
-    text(c, 'k', X(.35), y1 + 13, { size: 14 }); text(c, 'π/a', X(1), y1 + 13, { size: 13 }); text(c, 'neutrons', (s0 + s1) / 2, y1 + 13, { size: 13 }); text(c, 'meV', x0 + 6, y1 - hh + 11, { size: 13, align: 'left' });
+    text(c, 'wave number k', X(.35), y1 + 13, { size: 14 }); text(c, 'π/a', X(1), y1 + 13, { size: 13 }); text(c, 'neutrons counted', (s0 + s1) / 2, y1 + 13, { size: 13 }); text(c, 'energy lost, meV', x0 + 6, y1 - hh + 11, { size: 13, align: 'left' });
   }
 }

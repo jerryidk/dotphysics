@@ -1,7 +1,7 @@
 import { Stage } from './stage.js';
 import { GOAL, store } from './store.js';
 import { dotSvg, icon } from './art.js';
-import { closeGloss, rich, settle, tex } from './math.js';
+import { closeGloss, rich, settle, tex, useHere } from './math.js';
 import { play as sound } from './sound.js';
 import { STEPS } from '../steps/index.js';
 
@@ -12,13 +12,15 @@ export const simOf = s => { const l = s.lesson, p = l[s.part]; return l.subject.
 export function runPlayer(root, { lesson, part = 'play', review, subject, next: following }) {
   const steps = review ?? lesson[part].steps;
   const saved = !review && store.data.resume?.lesson === lesson.key && store.data.resume.part === part ? store.data.resume : null;
-  let queue = saved?.queue ?? steps.map((_, i) => i), at = saved?.at ?? 0, first = saved?.first ?? 0, asked = saved?.asked ?? 0, run = 0;
-  if (queue.some(i => !steps[i])) { queue = steps.map((_, i) => i); at = first = asked = 0; } // the lesson changed since
+  let queue = saved?.queue ?? steps.map((_, i) => i), at = saved?.at ?? 0, far = saved?.far ?? at, first = saved?.first ?? 0, asked = saved?.asked ?? 0, run = 0;
+  if (queue.some(i => !steps[i])) { queue = steps.map((_, i) => i); at = far = first = asked = 0; } // the lesson changed since
   const memory = { guess: saved?.guess ?? null };
 
   root.innerHTML = `<div class="player ${part}">
     <header><a class="iconbtn" href="#learn-${subject.id}" aria-label="Leave ${review ? 'review' : 'lesson'}">${icon('close')}</a>
+      <button class="iconbtn" id="back" aria-label="Previous step" title="Previous step">${icon('back')}</button>
       <div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <button class="iconbtn" id="ahead" aria-label="Next step" title="Next step">${icon('ahead')}</button>
       <button class="iconbtn" id="mute" aria-label="Sound"></button></header>
     <div id="stage"></div><main class="panel" tabindex="-1"></main></div>`;
   const stage = new Stage(root.querySelector('#stage')), panel = root.querySelector('.panel'), bar = root.querySelector('.bar'), mute = root.querySelector('#mute');
@@ -30,21 +32,31 @@ export function runPlayer(root, { lesson, part = 'play', review, subject, next: 
     bar.firstElementChild.style.width = `${p}%`; bar.setAttribute('aria-valuenow', Math.round(p));
   };
   const advance = () => { at++; if (at < queue.length) open(); else finish(); };
-  /** On resume, put the sim where the earlier steps would have left it. */
-  const setup = i => Object.assign({}, ...steps.slice(0, i + 1).filter(s => simOf(s) === simOf(steps[i])).map(s => s.set ?? {}));
+  /** Looking back. Steps up to `far` have been seen and can be revisited freely. Their score stands. */
+  const back = root.querySelector('#back'), ahead = root.querySelector('#ahead');
+  const go = to => { if (to < 0 || to > far || to === at) return; at = to; open(true); };
+  back.onclick = () => go(at - 1); ahead.onclick = () => go(at + 1);
+  /** The settings that the steps before this one, with their goals reached, would have left behind. */
+  const setup = s => { const all = s.lesson[s.part].steps, n = all.indexOf(s); return Object.assign({}, ...all.slice(0, n).filter(x => simOf(x) === simOf(s)).map(x => ({ ...x.set, ...x.solve })), s.set); };
 
-  function open() {
-    if (!review) { store.data.resume = { lesson: lesson.key, part, queue, at, first, asked, guess: memory.guess }; store.save(); }
-    const i = queue[at], s = steps[i], l = s.lesson, p = l[s.part], type = STEPS[s.t], Sim = simOf(s), again = queue.indexOf(i) < at;
+  function open(moved = false) {
+    const old = at < far; far = Math.max(far, at);
+    back.disabled = at === 0; ahead.hidden = !old;
+    if (!review) { store.data.resume = { lesson: lesson.key, part, queue, at, far, first, asked, guess: memory.guess }; store.save(); }
+    const i = queue[at], s = steps[i], l = s.lesson, p = l[s.part], type = STEPS[s.t], Sim = simOf(s), again = !old && queue.indexOf(i) < at;
     stage.ticks = []; closeGloss();
-    stage.load(Sim, review ? (s.set ?? p.demo ?? l.demo) : stage.sim instanceof Sim ? s.set : setup(i), l.color, s.show ?? p.show);
+    // Going on keeps what the learner did to the simulation. Any jump rebuilds the scene.
+    const keep = !review && !moved && stage.sim instanceof Sim, scene = keep ? s.set : setup(s);
+    stage.load(Sim, review && !Object.keys(scene).length ? p.demo ?? l.demo : scene, l.color, s.show ?? p.show, !keep);
+    useHere(l.math.steps.find(x => x.t === 'bridge')?.map);
     stage.enable([]);
+    stage.host.classList.toggle('quiet', !!s.quiet);
     root.style.setProperty('--lesson', l.color);
     progress();
     panel.dataset.step = i;
     // On phones, steps that are mostly reading or writing get more room than the simulation.
     panel.parentElement.classList.toggle('text', !!type.roomy);
-    panel.innerHTML = `<div class="body"><p class="kind">${again ? 'Once more' : type.label}</p><h1>${rich(s.title)}</h1>${s.text ? `<p>${rich(s.text)}</p>` : ''}
+    panel.innerHTML = `<div class="body"><p class="kind">${old ? 'Looking back' : again ? 'Once more' : type.label}</p><h1>${rich(s.title)}</h1>${s.text ? `<p>${rich(s.text)}</p>` : ''}
       ${s.tex ? `<div class="eq main">${tex(s.tex, true)}</div>` : ''}${s.live ? '<div class="eq live"></div>' : ''}<div class="work"></div></div><footer></footer>`;
     if (s.live) {
       const el = panel.querySelector('.live'); let was;
@@ -62,11 +74,13 @@ export function runPlayer(root, { lesson, part = 'play', review, subject, next: 
       /** The step is over and was right or wrong. clean = without any slip on the way. */
       mark(ok, why, { clean = true, flat = false } = {}) {
         const good = ok && clean;
-        if (!again) { asked++; if (good) first++; store.answer(s.key, good); }
+        if (s.after) stage.sim.set(s.after);
+        stage.host.classList.remove('quiet');
+        if (!again && !old) { asked++; if (good) first++; store.answer(s.key, good); }
         if (good) run++; else run = 0;
-        if (!ok) queue = [...queue, i];
+        if (!ok && !old) queue = [...queue, i];
         if (!flat) sound(ok ? 'right' : 'wrong');
-        const head = !ok ? 'Not quite. This one will come back.' : !clean ? 'You got there.' : run >= 3 ? `${run} in a row.` : PRAISE[Math.floor(Math.random() * PRAISE.length)];
+        const head = !ok ? old ? 'Not quite.' : 'Not quite. This one will come back.' : !clean ? 'You got there.' : run >= 3 ? `${run} in a row.` : PRAISE[Math.floor(Math.random() * PRAISE.length)];
         ctx.done(`<b>${head}</b> ${why}`, { mood: ok ? 'joy' : 'think', tone: ok ? 'ok' : 'no' });
       },
     };
@@ -100,11 +114,13 @@ export function runPlayer(root, { lesson, part = 'play', review, subject, next: 
     if (!panel.isConnected) return removeEventListener('keydown', keys);
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches?.('input:not([type=range])')) return;
     if (/^[1-9]$/.test(e.key)) panel.querySelectorAll('.opt')[e.key - 1]?.click();
+    if (e.key === 'ArrowLeft' && !e.target.matches?.('input')) go(at - 1);
+    if (e.key === 'ArrowRight' && !e.target.matches?.('input')) go(at + 1);
     if (e.key === 'Enter' && !e.target.closest?.('button,a,[data-g]')) panel.querySelector('.go, #check:not(:disabled)')?.click();
   };
   addEventListener('keydown', keys);
   open();
-  return () => { stage.stop(); stage.ticks = []; closeGloss(); removeEventListener('keydown', keys); };
+  return () => { stage.stop(); stage.ticks = []; closeGloss(); useHere(); removeEventListener('keydown', keys); };
 }
 
 export const sources = p => `<div class="sources"><h2>Where to read on</h2><ul>${p.texts.map(([b, w]) => `<li><b>${b}</b>, ${w}</li>`).join('')}</ul></div>`;

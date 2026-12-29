@@ -70,6 +70,7 @@ export default class Piston extends Sim {
     c.fillStyle = PALE; c.fillRect(xl, y1, px - xl, cyl);
     c.fillStyle = INK; for (const p of this.dots) { c.beginPath(); c.arc(lerp(xl + 8, px - 8, p.x), lerp(y1 + 8, y1 + cyl - 8, p.y), small ? 2.6 : 5, 0, TAU); c.fill(); }
     c.fillRect(px, y1 + 3, rod, cyl - 6); c.fillRect(px, y1 + cyl / 2 - rod / 4, w - px, rod / 2);
+    if (x0 + ww - px - rod > f * 5) text(c, 'piston', px + rod + 8, y1 + cyl * .25, { size: small ? 12 : 16, align: 'left' });
     line(c, [[x0 + ww, y1], [xl, y1], [xl, y1 + cyl], [x0 + ww, y1 + cyl]], small ? 4 : 6);
     const on = this.p.hot ? ['Hot plate, 600 K', '#ff5a36'] : this.p.cold ? ['Cold plate, 300 K', '#7cc4ff'] : ['No plate: insulated', null], py = y1 + cyl + (small ? 3 : 5);
     if (on[1]) { c.fillStyle = on[1]; c.fillRect(xl, py, ww, plate); }

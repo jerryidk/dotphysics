@@ -44,7 +44,7 @@ export default class Chain extends Sim {
   }
   speed() { return this.row.t > 6 ? (this.row.centre() - this.x0) / this.row.t : null; }
   metrics() { return { lam: this.p.lam, runs: this.runs, done: this.done, speed: this.done ? this.speed() : 9 }; }
-  readout() { const v = this.speed(); return [['Wavelength', `${this.p.lam.toFixed(1)} atoms`], ['Speed', v === null ? '–' : `${Math.max(0, Math.round(v * 100))}%`]]; }
+  readout() { const v = this.speed(); return [['Wavelength', `${this.p.lam.toFixed(1)} atoms`], ['Speed vs long waves', v === null ? '–' : `${Math.max(0, Math.round(v * 100))}%`]]; }
   draw(c, w, h) {
     const top = headroom(h), H = h - top, X = n => lerp(14, w - 14, (n - FROM) / SHOW), y = top + H * .46, A = H * .25, r = clamp(w / SHOW * .36, 2.4, 6), lane = top + H * .86;
     c.strokeStyle = INK; c.lineWidth = Math.max(1.5, r * .5); c.lineJoin = 'round'; c.beginPath();
@@ -55,6 +55,7 @@ export default class Chain extends Sim {
     c.fillStyle = PALE; c.fillRect(0, lane - R * 1.35, w, R * 2.7); c.fillStyle = INK; c.globalAlpha = .5; c.fillRect(a - 1, lane - R * 1.35, 2, R * 2.7); c.globalAlpha = 1;
     c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(b + R, lane); c.lineTo(b - R * .7, lane - R); c.lineTo(b - R * .7, lane + R); c.closePath(); c.fill(); c.stroke();
     if (b - d > R * 3 + 84) text(c, 'long waves', b - R * 1.2, lane + 1, { size: 13, align: 'right' });
+    if (d - R > 52) text(c, 'ripple', d - R - 6, lane + 1, { size: 13, align: 'right' });
     dot(c, d, lane, R, { lx: this.done && this.speed() < .1 ? 0 : 1, blink: this.clock % 4 > 3.85 });
   }
 }

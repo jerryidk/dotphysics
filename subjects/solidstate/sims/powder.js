@@ -14,7 +14,7 @@ export function rings(atoms, a) {
 /** A powder of tiny crystals in an X-ray beam. Every allowed reflection becomes a ring. */
 export default class Powder extends Sim {
   static defaults = { tt: 60, secret: { atoms: 4, a: .4 } };
-  static controls = { tt: { type: 'range', label: 'Detector angle 2θ', min: 10, max: 150, step: .1, fmt: v => `${v.toFixed(1)}°` } };
+  static controls = { tt: { type: 'range', label: 'Angle 2θ of the detector', min: 10, max: 150, step: .1, fmt: v => `${v.toFixed(1)}°` } };
   init() { this.t = 0; this.load(); }
   load() { const { atoms, a } = this.p.secret, r = rings(atoms, a), top = Math.max(...r.map(x => x[2])); this.r = r.map(([, tt, s]) => [tt, .12 + .88 * Math.sqrt(s / top)]); }
   changed(c) { if (c.secret) this.load(); }

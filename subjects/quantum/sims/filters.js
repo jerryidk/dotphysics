@@ -12,6 +12,8 @@ export default class Filters extends Sim {
     last: { type: 'range', label: 'Last filter angle', min: 0, max: 90, step: 1, fmt: v => `${v}°` },
   };
   init() { this.ph = []; this.acc = 0; this.t = 0; }
+  /** Photons that already passed a filter show its old angle, so drop them when it turns. */
+  changed(c) { const from = c.on !== undefined || c.mid !== undefined ? 1 : c.last !== undefined ? 2 : 9; this.ph = this.ph?.filter(p => p.n < from) ?? []; }
   step(dt) {
     this.t += dt;
     for (this.acc += dt * 26; this.acc > 1; this.acc--) this.ph.push({ x: 0, y: Math.random() * 2 - 1, a: 0, n: 0 });
@@ -27,7 +29,7 @@ export default class Filters extends Sim {
   metrics() { return { through: through(this.p), ...this.p }; }
   readout() { return [['Light getting through', pct(through(this.p))]]; }
   geo(w, h) {
-    const top = headroom(h), cy = top + (h - top) * .47, r = Math.min(w * .155, (h - top) * .3);
+    const top = headroom(h), H = h - top - 56, cy = top + H * .5, r = Math.min(w * .155, H * .44);
     return { cy, r, x: u => w * (.11 + u * .89) };
   }
   drag(px, py, w, h, start) {
@@ -59,8 +61,10 @@ export default class Filters extends Sim {
     }
     bolts(0);
     const ly = cy + r + 32;
-    if (this.p.on) text(c, `${this.p.mid}°`, x(.4), ly, { size: 17 });
-    text(c, `${this.p.last}°`, x(.7), ly, { size: 17 });
+    const small = { size: w < 500 ? 12 : 14 };
+    if (this.p.on) { text(c, `${this.p.mid}°`, x(.4), ly, { size: 17 }); text(c, 'middle filter', x(.4), ly + 20, small); }
+    text(c, `${this.p.last}°`, x(.7), ly, { size: 17 }); text(c, this.p.on ? 'last filter' : 'filter', x(.7), ly + 20, small);
+    text(c, '0°', x(.15), ly, { size: 17 }); text(c, 'photons', x(.15), ly + 20, small);
     dot(c, w * .075, cy, Math.min(26, r * .55), { lx: 1, blink: this.t % 5 > 4.85 });
   }
 }

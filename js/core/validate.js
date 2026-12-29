@@ -34,7 +34,8 @@ export function validate(subject, katex) {
         if (!type) return out.push(`${where}: unknown step type`);
         const Sim = subject.sims[s.sim ?? l[part].sim ?? l.sim];
         if (!Sim) bad.push('uses a simulation the subject does not list');
-        for (const k of Object.keys(s.set ?? {})) if (Sim && !(k in Sim.defaults)) bad.push(`sets "${k}", which its simulation does not have`);
+        for (const k of Object.keys({ ...s.set, ...s.after })) if (Sim && !(k in Sim.defaults)) bad.push(`sets "${k}", which its simulation does not have`);
+        if (s.t === 'ask' && !s.set) bad.push('needs `set`, so that the picture shows what the question asks about. Use {} only if the picture already does');
         if (!s.title) bad.push('needs a title');
         if (type.marked) { if (!s.id || seen.has(s.id)) bad.push('needs an id that is unique in this part'); seen.add(s.id); if (!s.why && s.t !== 'derive') bad.push('needs why'); }
         type.check(s, bad, subject, Sim);
@@ -45,13 +46,16 @@ export function validate(subject, katex) {
         for (const x of [s.tex, s.start, ...(s.lines ?? []).flatMap(n => n.options), ...(s.lines ? [] : [s.answer instanceof Array ? s.answer.join(' ') : null]), ...s.extra ?? []]) if (x) parse(where, x);
         (s.lines ?? []).forEach(n => text(where, n.why));
         if (s.live && Sim) parse(where, s.live(new Sim({ ...Sim.defaults, ...s.set }).metrics()));
+        (s.map ?? []).forEach(([, h]) => text(where, h));
         (s.words ?? []).forEach(w => introduced.add(w));
       });
       const marked = steps.filter(s => STEPS[s.t]?.marked).length;
-      if (steps.length < 5 || steps.length > 11) out.push(`${l.id} ${part}: ${steps.length} steps, should be 5 to 11`);
+      if (steps.length < 5 || steps.length > (part === 'math' ? 12 : 11)) out.push(`${l.id} ${part}: ${steps.length} steps, should be 5 to 11, or 12 for maths`);
       if (marked < 2) out.push(`${l.id} ${part}: needs at least 2 marked steps`);
       if (part === 'play' && !steps.some(s => s.t === 'play')) out.push(`${l.id} play: needs something to play`);
       if (part === 'math') {
+        if (steps[0]?.t !== 'bridge') out.push(`${l.id} math: must open with a bridge step that ties the symbols to the lab`);
+        else if ((steps[0].sim ?? l.math.sim ?? l.sim) !== l.sim) out.push(`${l.id} math: the bridge must show the simulation from the play part, sim: '${l.sim}'`);
         if (steps.at(-1)?.t !== 'read') out.push(`${l.id} math: must end with a passage to read`);
         for (const need of ['word', 'play']) if (!steps.some(s => s.t === need)) out.push(`${l.id} math: needs a ${need} step`);
         if (!steps.some(s => ['derive', 'solve'].includes(s.t))) out.push(`${l.id} math: needs a derive or solve step`);

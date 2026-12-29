@@ -14,7 +14,7 @@ export default class Hill extends Sim {
   static defaults = { T: SUN };
   static controls = {
     go: { type: 'action', label: 'Send a proton' },
-    T: { type: 'range', label: 'Temperature', min: 6.5, max: 10.1, step: .01, fmt: v => { const x = 10 ** v; return x >= 1e9 ? `${(x / 1e9).toFixed(1)} billion °C` : `${(x / 1e6).toPrecision(3)} million °C`; } },
+    T: { type: 'range', label: 'Temperature', min: 6.5, max: 10.1, step: .01, fmt: v => { const x = 10 ** v; return x >= 1e9 ? `${(x / 1e9).toFixed(1)} billion K` : `${(x / 1e6).toPrecision(3)} million K`; } },
   };
   init() { this.t = 0; this.tries = this.fused = 0; this.u = null; this.end = null; }
   changed(c) { if (c.T !== undefined) this.init(); }
@@ -35,6 +35,7 @@ export default class Hill extends Sim {
     const top = headroom(h), H = h - top, base = h - 26, hh = base - top - H * .16, xs = w * .24, X = r => xs + (w * 1.02 - xs) * Math.log(r / 2) / Math.log(1500), Y = E => base - hh * E / TOP, V = r => KE2 / r * 1000, r = clamp(H * .05, 10, 21);
     c.fillStyle = INK; c.beginPath(); c.moveTo(xs, base); for (let i = 0; i <= 120; i++) { const d = 2 * 1500 ** (i / 120); c.lineTo(X(d), Y(V(d))); } c.lineTo(w, base); c.fill(); c.fillRect(0, base, w, 4);
     c.fillStyle = PALE; c.fillRect(0, Y(TOP), xs, base - Y(TOP)); disc(c, xs * .5, base - r * 1.4, r * 1.4, '#fff'); text(c, 'proton', xs * .5, base - r * 3.6, { size: 13 });
+    if (h > 300) text(c, 'repulsion', xs + 8, base - 12, { size: 13, align: 'left', fill: '#fff' });
     const E = this.E, turn = Math.max(2, KE2 * 1000 / E), far = 2600, at = k => far * (turn / far) ** Math.sin(k * Math.PI / 2); let x, y, look = -1;
     c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.setLineDash([3, 7]); c.beginPath(); c.moveTo(X(turn), Y(Math.min(E, TOP * 1.12)) - 1); c.lineTo(w, Y(Math.min(E, TOP * 1.12)) - 1); c.stroke(); c.setLineDash([]);
     const lift = Y(Math.min(E, TOP * 1.1)) - r;
@@ -42,7 +43,7 @@ export default class Hill extends Sim {
     else if (this.u !== null) { const k = this.u < 1 ? this.u : 2 - this.u; look = this.u < 1 ? -1 : 1; x = X(at(k)); y = lift; }
     else if (this.end === 'in') { x = xs * .5 + r * 1.5; y = base - r; } else { x = X(far) - r * 2; y = lift; }
     dot(c, x, y, r, { lx: look, blink: this.t % 4 > 3.85 });
-    if (this.end) text(c, this.end === 'in' ? 'Fused' : `Turned back ${turn > 10 ? Math.round(turn) : turn.toFixed(1)} fm away`, w - 14, top + H * .1, { size: 16, align: 'right' });
-    for (const d of [10, 100, 1000]) text(c, `${d} fm`, X(d), h - 10, { size: 13 }); text(c, 'touching', xs, h - 10, { size: 13 });
+    if (this.end) text(c, this.end === 'in' ? 'Fused' : `Turned back ${turn > 10 ? Math.round(turn) : turn.toFixed(1)} fm away`, w - 14, top + H * (this.end === 'in' ? .22 : .1), { size: 16, align: 'right' });
+    for (const d of [10, 100, 1000]) text(c, `${d} fm`, X(d), h - 10, { size: 13 }); text(c, 'touching', xs - 8, h - 10, { size: 13 });
   }
 }

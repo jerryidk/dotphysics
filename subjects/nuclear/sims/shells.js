@@ -20,7 +20,7 @@ export default class Shells extends Sim {
   static defaults = { N: 20, so: 0 };
   static controls = {
     N: { type: 'range', label: 'Neutrons', min: 1, max: 126, step: 1, fmt: v => String(v) },
-    so: { type: 'range', label: 'Pull between spin and orbit', min: 0, max: 100, step: 5, fmt: v => `${v}%` },
+    so: { type: 'range', label: 'Spin–orbit effect', min: 0, max: 100, step: 5, fmt: v => `${v}%` },
   };
   init() { this.t = 0; this.see = null; }
   changed() {
@@ -35,8 +35,8 @@ export default class Shells extends Sim {
   metrics() { const x = this.cur(); return { ...this.p, level: x.name, l: x.l, j: x.j, j2: 2 * x.j, cap: x.cap, full: this.p.N === x.to, isMagic: this.M.includes(this.p.N), magic: this.M }; }
   readout() { const m = this.metrics(); return [['Neutrons', String(m.N)], ['Last level', m.level], ...(m.isMagic ? [['Shell', 'closed']] : [])]; }
   draw(c, w, h) {
-    const top = headroom(h), H = h - top, small = h < 380, cur = this.cur(), lo = small ? (this.see ?? this.focus()) - .85 : 1.2, hi = small ? lo + 1.7 : 7.75, Y = e => lerp(h - 8, top + 4, (e - lo) / (hi - lo)), xa = w * .05, xb = w * .2, xc = w * .34, unit = small ? w * .029 : Math.min(w * .036, 24), H1 = clamp(H / (hi - lo) * .045, 4, 9);
-    c.save(); c.beginPath(); c.rect(0, top, w, H); c.clip(); let last = Infinity;
+    const top = headroom(h), H = h - top, small = h < 380, cur = this.cur(), lo = small ? (this.see ?? this.focus()) - .85 : 1.2, hi = small ? lo + 1.7 : 7.75, end = h - 21, Y = e => lerp(end - 6, top + 4, (e - lo) / (hi - lo)), xa = w * .05, xb = w * .2, xc = w * .34, unit = small ? w * .029 : Math.min(w * .036, 24), H1 = clamp(H / (hi - lo) * .045, 4, 9);
+    c.save(); c.beginPath(); c.rect(0, top, w, end - top); c.clip(); let last = Infinity;
     // Gaps that are wide enough to count as shells.
     this.L.slice(0, -1).forEach((x, i) => { if (x.to > 126 || !this.M.includes(x.to)) return; const a = Y(x.d) - H1, b = Y(this.L[i + 1].d) + H1; c.fillStyle = PALE; c.fillRect(xc - 8, b, w - xc + 8, a - b); text(c, String(x.to), w - 16, (a + b) / 2, { size: clamp((a - b) * .8, 15, small ? 22 : 30), weight: 700, align: 'right', fill: INK }); });
     for (let N = 0; N <= 6; N++) { c.fillStyle = INK; c.fillRect(xa, Y(N + 1.5) - 2, xb - xa, 4); }
@@ -48,5 +48,6 @@ export default class Shells extends Sim {
     for (const x of this.L) { const y = Y(x.d), on = x === cur; if (on || (last - y > 15 && Math.abs(y - Y(cur.d)) > 15 && x.from < 126)) { text(c, x.name, xc + 14 * unit + (small ? 5 : 18), y, { size: on ? 16 : 13, weight: on ? 700 : 500, align: 'left' }); last = Math.min(last, y); } }
     const k = this.p.N - cur.from - 1, r = clamp(H * .03, 8, 14); dot(c, xc + (k + .5) * unit - 1, Y(cur.d) - H1 / 2 - r + 1, r, { lx: 1, blink: this.t % 4 > 3.85 });
     c.restore();
+    text(c, 'simple bowl', (xa + xb) / 2, h - 10, { size: 13 }); text(c, 'one box per neutron', xc, h - 10, { size: 13, align: 'left' }); text(c, 'shell full at', w - 10, h - 10, { size: 13, align: 'right' });
   }
 }

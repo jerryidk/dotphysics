@@ -5,7 +5,7 @@ export default [
   {
     id: 'no-label', title: 'No label', color: '#ffc83d', points: 100, needs: ['one-dot'], sim: 'ruler', lab: ['run', 'gap', 'm1', 'm2'],
     hook: 'A laser has lost its label. Find its colour with two slits and a ruler.',
-    brief: t`The screen stands $L=1.00$ m behind the slits. You can choose the slit distance $d$ and drag two markers across the screen. The laser’s wavelength is all that is unknown.`,
+    brief: t`Laser light passes two slits and makes bright stripes on a screen $L=1.00$ m behind them. You can choose the distance $d$ between the slits, and drag two markers across the screen to measure between stripes. Only the laser’s wavelength is unknown.`,
     make: r => ({ lam: Math.round(430 + 250 * r()) / 1000 }),
     flags: [{ id: 'lam', ask: t`The wavelength $\lambda$`, unit: 'nm', answer: s => s.lam * 1000, tol: .02, near: [[s => s.lam, 'The right digits, but in µm. The flag wants nm.'], [s => s.lam * 2000, 'Twice the true value. Measure from bright to bright, not from dark to bright.'], [s => s.lam * 500, 'Half the true value. Did you count one stripe too many?']] }],
     hints: [t`Neighbouring bright stripes are $\Delta x=\lambda L/d$ apart.`, 'One gap is hard to read. Measure across several and divide.', t`At $d=60$ µm more stripes fit on the screen, so you can average over more of them.`],
@@ -15,10 +15,10 @@ export default [
   {
     id: 'gentle-turn', title: 'The gentle turn', color: '#7cc4ff', points: 200, needs: ['third-filter'], sim: 'zeno', lab: ['N'],
     hook: 'Turn a photon by 90° using only filters, and lose almost nothing.',
-    brief: t`Vertical photons meet $N$ filters, each turned by another $90^\circ/N$, the last one horizontal. The bench only holds 20. You need more than that.`,
-    data: [['Loss allowed', 'at most 5%']],
+    brief: t`Vertically polarised photons meet $N$ filters in a row. Each filter is turned $90^\circ/N$ further than the one before, so the last one is horizontal. A photon arrives if it passes them all. The bench holds only 20 filters. You need more than that.`,
+    data: [['Loss allowed', 'at most 5%'], [t`$P_N$`, t`the chance that a photon passes all $N$ filters`]],
     flags: [
-      { id: 'n', ask: 'The smallest number of filters that lets at least 95% through', answer: () => { let N = 1; while (Math.cos(Math.PI / 2 / N) ** (2 * N) < .95) N++; return N; }, abs: .4, near: [[() => 50, 'Very close. The large-N estimate is good, but the flag is the exact smallest N.'], [() => 48, 'Very close. Check that this N really reaches 95%.']] },
+      { id: 'n', ask: 'The smallest number of filters that lets at least 95% of the photons arrive', answer: () => { let N = 1; while (Math.cos(Math.PI / 2 / N) ** (2 * N) < .95) N++; return N; }, abs: .4, near: [[() => 50, 'Very close. The large-N estimate is good, but the flag is the exact smallest N.'], [() => 48, 'Very close. Check that this N really reaches 95%.']] },
       { id: 'c', ask: t`The limit of $N\,(1-P_N)$ as $N\to\infty$`, answer: () => Math.PI ** 2 / 4, tol: .005, near: [[() => Math.PI / 2, 'You have the angle. Now square it.'], [() => Math.PI ** 2 / 8, t`A factor 2 is missing. $P$ is the square of the amplitude.`]] },
     ],
     hints: [t`Each filter passes a share $\cos^2(90^\circ/N)$. What is the product of all of them?`, t`For small angles, $\cos^2\epsilon\approx1-\epsilon^2$.`, t`$P_N\approx1-\pi^2/4N$. Solve for 95%, then test the whole numbers nearby exactly.`],
@@ -28,12 +28,12 @@ export default [
   {
     id: 'secret-state', title: 'What’s in the beam?', color: '#8fd6c8', points: 300, needs: ['third-filter', 'watching'], sim: 'tomo', lab: ['run', 'basis'],
     hook: 'A source sends photons in a secret state. Reconstruct it.',
-    brief: t`Each photon is prepared as $\cos\alpha\,|V\rangle+e^{i\delta}\sin\alpha\,|H\rangle$ with $0<\alpha<90^\circ$. On the way, noise mixes in some fully random photons. You may measure in three bases.`,
-    data: [[t`$|\pm45^\circ\rangle$`, t`$(|V\rangle\pm|H\rangle)/\sqrt2$`], [t`$|R\rangle,\,|L\rangle$`, t`$(|V\rangle\pm i|H\rangle)/\sqrt2$`]],
+    brief: t`Each photon is prepared as $\cos\alpha\,|V\rangle+e^{i\delta}\sin\alpha\,|H\rangle$ with $0<\alpha<90^\circ$. On the way, noise replaces some of them with photons of random polarisation. The analyser sorts each photon into one of two outcomes. You can set it to three pairs of outcomes, called bases: $V$ or $H$, $+45^\circ$ or $-45^\circ$, $R$ or $L$.`,
+    data: [[t`$|\pm45^\circ\rangle$`, t`$(|V\rangle\pm|H\rangle)/\sqrt2$`], [t`$|R\rangle,\,|L\rangle$`, t`$(|V\rangle\pm i|H\rangle)/\sqrt2$, circular`], [t`$\rho$`, 'the density matrix of the photons that arrive, noise included']],
     make: r => ({ alpha: 25 + 40 * r(), delta: Math.round((r() < .5 ? -1 : 1) * (25 + 125 * r())), r: .6 + .33 * r() }),
     flags: [
       { id: 'delta', ask: t`The phase $\delta$, between $-180^\circ$ and $180^\circ$`, unit: 'degrees', answer: s => s.delta, abs: 5, near: [[s => -s.delta, t`Right size, wrong sign. Compare $R$ with $L$ again.`], [s => (s.delta > 0 ? s.delta - 180 : s.delta + 180), t`Half a turn off. An arctangent alone can’t tell $\delta$ from $\delta+180^\circ$. Look at both signs.`]] },
-      { id: 'purity', ask: t`The purity $\mathrm{Tr}\,\rho^2$ of what arrives`, answer: s => (1 + s.r ** 2) / 2, tol: .025, near: [[s => s.r, t`That is the length of the Bloch vector. The purity is $(1+r^2)/2$.`], [s => s.r ** 2, t`You are one step away: $\mathrm{Tr}\,\rho^2=(1+r^2)/2$.`]] },
+      { id: 'purity', ask: t`The purity $\mathrm{Tr}\,\rho^2$ of the photons that arrive`, answer: s => (1 + s.r ** 2) / 2, tol: .025, near: [[s => s.r, t`That is the length of the Bloch vector. The purity is $(1+r^2)/2$.`], [s => s.r ** 2, t`You are one step away: $\mathrm{Tr}\,\rho^2=(1+r^2)/2$.`]] },
     ],
     hints: [t`In each basis, compute $S=(n_+-n_-)/(n_++n_-)$. Three numbers describe the whole state.`, t`They are $r\cos2\alpha$, $r\sin2\alpha\cos\delta$ and $r\sin2\alpha\sin\delta$, where $r$ shrinks with noise.`, t`$\tan\delta=S_3/S_2$, minding the signs, and $r^2=S_1^2+S_2^2+S_3^2$.`],
     writeup: [[t`\rho=\tfrac12\big(\mathbb 1+\vec S\cdot\vec\sigma\big)`, t`Any state of a two-level system is a point in a ball, the Bloch ball. Three averages fix the point.`], [t`\delta=\mathrm{atan2}(S_3,S_2),\qquad \mathrm{Tr}\,\rho^2=\tfrac12(1+|\vec S|^2)`, 'Pure states lie on the surface, the fully random state in the centre. Labs use this same method, quantum state tomography, to check qubits.']],
@@ -42,11 +42,11 @@ export default [
   {
     id: 'untouched', title: 'The bomb you never touch', color: '#ff7350', points: 300, needs: ['one-dot', 'watching'], sim: 'bomb', lab: ['fire', 'run', 'live', 'R'],
     hook: 'One photon sets it off. Prove that it is live without setting it off.',
-    brief: t`With a dud, the two paths cancel at the dark port, which never clicks. A live bomb records the path, so the dark port can click. Then you know it is live, and it is still whole. If the bright port clicks you have learned nothing, so you send another photon.`,
+    brief: t`A photon can take an upper path, with chance $R$, or a lower one. The bomb sits in the upper path. With a dud, the two paths cancel at the dark port, whose detector never clicks. A live bomb records the path, and then the dark port can click. That proves it live, unexploded. After a click at the bright port you know nothing new, so you send another photon.`,
     flags: [
-      { id: 'half', ask: t`With $R=\tfrac12$, the share of live bombs you end up certifying unexploded`, answer: () => 1 / 3, tol: .01, near: [[() => .25, 'That is one photon’s worth. After a bright click you may try again.'], [() => .5, t`That is the share that explodes on the first photon.`]] },
-      { id: 'best', ask: t`The highest share you can approach by choosing $R$`, answer: () => .5, tol: .01, near: [[() => 1 / 3, t`You can do better than $R=\tfrac12$.`], [() => 1, 'Not in this device. There is a bound. The next flag gets past it.']] },
-      { id: 'zeno', ask: t`A cleverer device turns the photon’s polarisation by $9^\circ$ in each of 10 rounds, while a live bomb blocks the horizontal part every time. What share survives all 10?`, answer: () => Math.cos(9 * deg) ** 20, tol: .005, near: [[() => Math.cos(9 * deg) ** 10, 'Those are amplitudes. Square for the chance.'], [() => Math.cos(9 * deg) ** 2, 'That is one round. There are ten.']] },
+      { id: 'half', ask: t`With $R=\tfrac12$, the share of live bombs that you prove live without exploding them`, answer: () => 1 / 3, tol: .01, near: [[() => .25, 'That is one photon’s worth. After a bright click you may try again.'], [() => .5, t`That is the share that explodes on the first photon.`]] },
+      { id: 'best', ask: t`The highest such share you can approach by choosing $R$`, answer: () => .5, tol: .01, near: [[() => 1 / 3, t`You can do better than $R=\tfrac12$.`], [() => 1, 'Not in this device. There is a bound. The next flag gets past it.']] },
+      { id: 'zeno', ask: t`A cleverer device turns the photon’s polarisation by $9^\circ$ in each of 10 rounds, starting from vertical. A live bomb sits where only the horizontal part goes, and absorbs it every round. What share of live bombs survives all 10 rounds?`, answer: () => Math.cos(9 * deg) ** 20, tol: .005, near: [[() => Math.cos(9 * deg) ** 10, 'Those are amplitudes. Square for the chance.'], [() => Math.cos(9 * deg) ** 2, 'That is one round. There are ten.']] },
     ],
     hints: [t`For a live bomb: explosion $R$, dark $R(1-R)$, bright $(1-R)^2$. Add up the series of retries.`, t`The share is $\eta=\frac{P_{\text{dark}}}{P_{\text{dark}}+P_{\text{boom}}}$. Simplify it.`, 'For the last flag, each round is a measurement, as in “The gentle turn”.'],
     writeup: [[t`\eta=\frac{R(1-R)}{R(1-R)+R}=\frac{1-R}{2-R}`, t`At $R=\tfrac12$ this is $\tfrac13$. As $R\to0$ it rises towards $\tfrac12$, at the cost of many retries.`], [t`\cos^{2N}\!\left(\frac{\pi}{2N}\right)\to1`, 'Asking gently many times removes the bound. With 10 rounds 78% survive, and with more rounds nearly all do. Experiments have confirmed it with a detector in place of the bomb.']],
@@ -55,13 +55,13 @@ export default [
   {
     id: 'missing-line', title: 'The missing line', color: '#c5b5ff', points: 300, needs: ['boxed-light'], sim: 'spectrum', lab: ['E'],
     hook: 'An electron sits in a box you can’t open. Shine light on it and read what it absorbs.',
-    brief: t`The electron starts in the ground state of an infinitely deep box. The spectrum shows which photon energies it absorbs. One line you would expect is not there.`,
+    brief: t`The electron starts in the ground state of an infinitely deep box. The spectrum shows how strongly it absorbs photons of each energy. Each peak, or line, lifts the electron from level 1 to a higher level $n$. One line you would expect is not there.`,
     data: [[t`$\pi^2\hbar^2/2m$`, t`$0.3760$ eV nm²`], ['Line widths', 'all the same']],
     make: r => ({ L: Math.round(62 + 45 * r()) / 100 }),
     flags: [
       { id: 'L', ask: t`The width $L$ of the box`, unit: 'nm', answer: s => s.L, tol: .012, near: [[s => s.L / Math.sqrt(3), t`You took the first line to be $E_1$. A line is the difference between two levels.`], [s => s.L * Math.sqrt(8 / 15), t`You took the second line to be $1\to3$. Check the ratio of the two lines.`]] },
       { id: 'n', ask: t`The upper level $n$ of the second line`, answer: () => 4, abs: .1, near: [[() => 3, t`That line is missing. The dipole integral $\langle3|x|1\rangle$ vanishes. Why?`]] },
-      { id: 'ratio', ask: 'The strength of the second line divided by that of the first', answer: () => .032, tol: .04, near: [[() => .0064, t`You have the ratio of $|\langle n|x|1\rangle|^2$. Absorption strength also grows with the photon energy.`]] },
+      { id: 'ratio', ask: 'The strength of the second line divided by that of the first, each read as the absorption at its peak', answer: () => .032, tol: .04, near: [[() => .0064, t`You have the ratio of $|\langle n|x|1\rangle|^2$. Absorption strength also grows with the photon energy.`]] },
     ],
     hints: [t`Lines sit at $E_n-E_1=(n^2-1)E_1$. Compute the ratio of the two line energies you see.`, t`Light couples through $\langle n|x|1\rangle$. Measured from the centre of the box, $x$ is odd. What does that need from $\psi_n$?`, t`The oscillator strength is $f_{1n}\propto(E_n-E_1)\,|\langle n|x|1\rangle|^2$. The labelled scale is logarithmic, but the readout is not.`],
     writeup: [[t`\frac{E_4-E_1}{E_2-E_1}=\frac{15}{3}=5`, t`The ratio is 5, not $8/3$. So the second line is $1\to4$, and $1\to3$ is missing.`], [t`\langle n|x|1\rangle=0\ \text{for odd}\ n`, 'Around the centre, level 1 is even and so is every odd $n$. An odd operator can’t connect two even states. This is a selection rule, and it follows from symmetry alone.'], [t`f_{1n}=\frac{64}{\pi^2}\frac{n^2}{(n^2-1)^3},\qquad\frac{f_{14}}{f_{12}}=\frac{4}{125}=0.032`, t`The strengths of all lines add up to 1, the Thomas–Reiche–Kuhn sum rule. The first line alone takes 96%.`]],
@@ -70,12 +70,12 @@ export default [
   {
     id: 'two-wells', title: 'Two wells, one electron', color: '#69d391', points: 300, needs: ['wall', 'boxed-light'], sim: 'rabi', lab: ['sweep', 'shoot', 't'],
     hook: 'It tunnels back and forth. From the rhythm, find both numbers that drive it.',
-    brief: t`An electron starts in the left well. Tunnelling couples the wells with strength $\Delta$, and the right well lies higher by an unknown $\varepsilon$. Each look collapses it to one side, so you repeat the run many times.`,
+    brief: t`An electron starts in the left well. It can tunnel to the right well: the coupling $\Delta$ says how strongly. The right well lies higher in energy by $\varepsilon$. When you look, you find the electron on one side only. So you start again many times, and record how often it is on the right after each waiting time.`,
     data: [[t`$\hat H$`, t`$\tfrac12\begin{pmatrix}-\varepsilon&\Delta\\\Delta&\varepsilon\end{pmatrix}$ in the basis (left, right)`], [t`$h$`, t`$4.136$ µeV ns`]],
     make: r => { const W = 2.6 + 2.6 * r(), A = .35 + .4 * r(); return { delta: W * Math.sqrt(A), eps: W * Math.sqrt(1 - A) }; },
     flags: [
       { id: 'delta', ask: t`The tunnel coupling $\Delta$`, unit: 'µeV', answer: s => s.delta, tol: .05, near: [[s => Math.hypot(s.delta, s.eps), t`That is the full splitting $\Omega=\sqrt{\Delta^2+\varepsilon^2}$. The height of the peaks tells you how it divides.`], [s => s.delta ** 2 / Math.hypot(s.delta, s.eps), t`The peak height is $\Delta^2/\Omega^2$. Take a square root.`], [s => s.delta / (2 * Math.PI), t`A factor $2\pi$: mind $h$ and $\hbar$.`]] },
-      { id: 'eps', ask: t`The tilt $\varepsilon$ (its size)`, unit: 'µeV', answer: s => s.eps, tol: .07, near: [[s => Math.hypot(s.delta, s.eps), t`That is the full splitting $\Omega$.`]] },
+      { id: 'eps', ask: t`The size of the energy difference $\varepsilon$ between the wells`, unit: 'µeV', answer: s => s.eps, tol: .07, near: [[s => Math.hypot(s.delta, s.eps), t`That is the full splitting $\Omega$.`]] },
     ],
     hints: [t`Find the eigenvalues of $\hat H$. They differ by $\Omega=\sqrt{\Delta^2+\varepsilon^2}$, and the rhythm has period $h/\Omega$.`, t`$P_{\text{right}}(t)=\frac{\Delta^2}{\Omega^2}\sin^2\!\left(\frac{\Omega t}{2\hbar}\right)$. The peak never reaches 1 when the wells are tilted.`, 'Let the sweep run for a while. Take the period across several peaks, and the height as the average of the peaks.'],
     writeup: [[t`E_\pm=\pm\tfrac12\sqrt{\Delta^2+\varepsilon^2}`, 'Two levels, whatever their origin, give the same 2×2 problem. That is why this formula describes double wells, spins, neutrinos and qubits alike.'], [t`T=\frac{h}{\Omega},\quad A=\frac{\Delta^2}{\Omega^2}\;\Rightarrow\;\Delta=\Omega\sqrt A,\quad\varepsilon=\Omega\sqrt{1-A}`, 'The rhythm gives one combination of the unknowns, the height another. Two readings, two numbers.']],
@@ -84,11 +84,12 @@ export default [
   {
     id: 'bad-link', title: 'The twisted link', color: '#ff9f45', points: 400, needs: ['twins'], sim: 'link', lab: ['run', 'a', 'b'],
     hook: 'A fibre twists one photon and noise spoils some pairs. Is the link still quantum?',
-    brief: t`The source makes $|\Phi^+\rangle$. The right fibre turns its photon by an unknown angle $\theta$, so a filter at $b$ acts like one at $b+\theta$. White noise replaces part of the pairs, leaving $\rho=v\,|\Phi\rangle\langle\Phi|+(1-v)\tfrac{1}{4}\mathbb 1$.`,
+    brief: t`The source makes $|\Phi^+\rangle$. The fibre to the right filter turns its photon by an unknown angle $\theta$, so that a right filter at $b$ acts like one at $b+\theta$. Noise replaces a share $1-v$ of the pairs with random ones. What arrives is $\rho=v\,|\Phi\rangle\langle\Phi|+(1-v)\tfrac{1}{4}\mathbb 1$.`,
+    data: [[t`$E(a,b)$`, 'chance of the same result minus chance of different results'], [t`$S$`, t`$E(a,b)+E(a,b')+E(a',b)-E(a',b')$`], [t`$|\Phi\rangle$`, t`$|\Phi^+\rangle$ after the turn by $\theta$`]],
     make: r => ({ v: .74 + .2 * r(), theta: Math.round((r() < .5 ? -1 : 1) * (12 + 26 * r())) }),
     flags: [
       { id: 'theta', ask: t`The twist $\theta$, between $-45^\circ$ and $45^\circ$`, unit: 'degrees', answer: s => s.theta, abs: 1.6, near: [[s => -s.theta, t`Right size, wrong sign. Which filter has to move to undo the twist?`], [s => 2 * s.theta, t`Twice too large. The correlation goes as $\cos2(a-b-\theta)$.`]] },
-      { id: 'S', ask: t`The largest $S$ this link can reach`, answer: s => 2 * Math.SQRT2 * s.v, tol: .025, near: [[() => 2 * Math.SQRT2, 'That is for a perfect source. Include the noise.'], [s => s.v, t`That is the visibility $v$. Now find the $S$ it allows.`]] },
+      { id: 'S', ask: t`The largest $S$ this link can reach, over all choices of filter angles`, answer: s => 2 * Math.SQRT2 * s.v, tol: .025, near: [[() => 2 * Math.SQRT2, 'That is for a perfect source. Include the noise.'], [s => s.v, t`That is the visibility $v$. Now find the $S$ it allows.`]] },
       { id: 'sep', ask: t`Below which $v$ would the pairs not be entangled at all?`, answer: () => 1 / 3, tol: .01, near: [[() => Math.SQRT1_2, t`Below that, this Bell test stops working, but the state is still entangled for a while. Test the state itself, not $S$.`]] },
     ],
     hints: [t`Fix $a=0$ and look for the $b$ where $E$ peaks. The top is flat, so the zero crossings on each side are easier to locate.`, t`$E(a,b)=v\cos2(a-b-\theta)$. The peak height is $v$, and noise scales every term of $S$ equally.`, t`For flag 3, take the partial transpose of $\rho$ and ask when an eigenvalue turns negative. Its lowest one is $(1-3v)/4$.`],
@@ -98,10 +99,10 @@ export default [
   {
     id: 'no-formula', title: 'No formula exists', color: '#ffa3c7', points: 500, needs: ['blur', 'boxed-light'], sim: 'quartic', lab: ['E'],
     hook: 'A spring that stiffens as x⁴ has no exact solution. Corner its lowest energy from two sides.',
-    brief: t`In units with $\hbar=m=1$, take $\hat H=\tfrac12\hat p^2+x^4$. First bound the ground energy with pen and paper, using the trial state $\psi\propto e^{-bx^2}$. Then hunt it down on the bench, where a curve drawn at the wrong energy runs away.`,
+    brief: t`In units with $\hbar=m=1$, take $\hat H=\tfrac12\hat p^2+x^4$. Its lowest energy is the ground energy. First find an upper bound with pen and paper: the average energy in the trial state $\psi\propto e^{-bx^2}$, made as low as possible. Then find the true value on the bench. It draws the wave for a trial energy $E$. At a wrong $E$, the tail of the wave runs off up or down.`,
     data: [[t`$\langle x^4\rangle$ for $|\psi|^2$ of spread $\sigma$`, t`$3\sigma^4$`], [t`$\psi\propto e^{-bx^2}$ has`, t`$\sigma^2=1/4b$`]],
     flags: [
-      { id: 'var', ask: 'The best upper bound this trial state can give', answer: () => { const b = .75 ** (1 / 3); return b / 2 + 3 / (16 * b * b); }, tol: .002, near: [[() => .75 ** (1 / 3), t`That is the best $b$. Put it back into the energy.`], [() => .667986, 'That is below the bound. You have the true energy, so save it for the next flag.']] },
+      { id: 'var', ask: 'The lowest upper bound this trial state can give', answer: () => { const b = .75 ** (1 / 3); return b / 2 + 3 / (16 * b * b); }, tol: .002, near: [[() => .75 ** (1 / 3), t`That is the best $b$. Put it back into the energy.`], [() => .667986, 'That is below the bound. You have the true energy, so save it for the next flag.']] },
       { id: 'E0', ask: 'The true ground energy, to within 0.1%', answer: () => .667986, tol: .001, near: [[() => { const b = .75 ** (1 / 3); return b / 2 + 3 / (16 * b * b); }, 'That is your bound. The truth lies about 2% lower.']] },
       { id: 'scale', ask: t`Replace $x^4$ by $1000\,x^4$. By what factor does every energy grow?`, answer: () => 10, tol: .005, near: [[() => 1000, 'The state also shrinks, and that costs kinetic energy.'], [() => Math.sqrt(1000), t`That is the rule for $x^2$. Rescale $x$ for $x^4$.`]] },
     ],

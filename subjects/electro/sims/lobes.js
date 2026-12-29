@@ -9,13 +9,13 @@ export const brightest = b => (b < 1e-6 ? Math.PI / 2 : Math.acos((Math.sqrt(1 +
 export default class Lobes extends Sim {
   static defaults = { th: 90, b: 0 };
   static controls = {
-    th: { type: 'range', label: 'Direction θ', min: 0, max: 180, step: 1, fmt: v => `${v}°` },
+    th: { type: 'range', label: 'Direction θ of the ray', min: 0, max: 180, step: 1, fmt: v => `${v}°` },
     b: { type: 'range', label: 'Speed of the charge', min: 0, max: .9, step: .01, fmt: v => `${v.toFixed(2)} c` },
   };
   init() { this.t = 0; }
   step(dt) { this.t += dt; }
   metrics() { const { th, b } = this.p, top = brightest(b); return { th, b, share: lobe(rad(th), b) / lobe(top, b), best: top * 180 / Math.PI }; }
-  readout() { const m = this.metrics(); return [['Compared with the brightest', num(m.share)], ['Brightest direction', `${m.best.toFixed(0)}°`]]; }
+  readout() { const m = this.metrics(); return [['Power, brightest = 1', num(m.share)], ['Brightest direction', `${m.best.toFixed(0)}°`]]; }
   geo(w, h) { const top = headroom(h), H = h - top, b = this.p.b; return { u: Math.min(w * .43, H * .47), x: w * (.5 - .2 * b), y: top + H * .5 }; }
   drag(px, py, w, h) { if (!this.enabled?.includes('th')) return; const { x, y } = this.geo(w, h); this.set({ th: Math.round(Math.atan2(Math.abs(y - py), px - x) * 180 / Math.PI) }); }
   draw(c, w, h) {

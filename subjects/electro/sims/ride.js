@@ -18,8 +18,8 @@ export default class Ride extends Sim {
   static defaults = { b: 0, u: .6, v: .6 };
   static controls = {
     b: { type: 'range', label: 'Your own speed along the wire', min: 0, max: .8, step: .01, fmt: v => (v ? `${v.toFixed(2)} c` : 'at rest') },
-    u: { type: 'range', label: 'Drift of the electrons', min: -.7, max: .7, step: .01, fmt: v => `${num(v)} c` },
-    v: { type: 'range', label: 'Speed of Dot in the lab', min: 0, max: .7, step: .01, fmt: v => `${v.toFixed(2)} c` },
+    u: { type: 'range', label: 'Drift of the electrons in the lab', min: -.7, max: .7, step: .01, fmt: v => `${num(v)} c` },
+    v: { type: 'range', label: 'Speed of the test charge in the lab', min: 0, max: .7, step: .01, fmt: v => `${v.toFixed(2)} c` },
   };
   init() { this.t = 0; this.xi = this.xe = 0; this.xd = .3; this.begin(); }
   begin() { this.lo = this.hi = this.p.b; }
@@ -32,10 +32,12 @@ export default class Ride extends Sim {
     c.fillStyle = PALE; c.fillRect(0, y - half, w, 2 * half); c.fillStyle = INK; c.fillRect(0, y - half - 5, w, 5); c.fillRect(0, y + half, w, 5);
     const row = (density, off, dy, q) => { const d = gap / density, o = ((off * gap) % d + d) % d; for (let x = o - d; x < w + d; x += d) charge(c, x, y + dy, R * .55, q, q > 0 ? '#fff' : INK, q > 0 ? INK : '#fff'); };
     row(m.ions, this.xi, -half * .47, 1); row(m.electrons, this.xe, half * .47, -1);
+    const ly = y + half + 15, small = { size: w < 500 ? 11 : 14 }; text(c, 'white: ions, dark: electrons', H < 200 ? w * .34 : 10, ly, { ...small, align: 'left' }); text(c, this.p.b ? `your speed: ${this.p.b.toFixed(2)} c` : 'you: at rest in the lab', w - 10, ly, { ...small, align: 'right' });
     const r = clamp(H * .075, 12, 26), dy = top + H * (m.force > 0 ? .56 : .84), span = 1.25 * w, x = clamp(((this.xd * span) % span) - w * .125, -r * 3, w + r * 3), k = H * .5;
     // Pushes on Dot. Positive is away from the wire, which is down.
     const bar = (v, dx, fill, name) => { const L = clamp(v * k, -H * .32, H * .36); if (Math.abs(L) < 3) return; const y0 = dy + Math.sign(L) * r * 1.1; arrow(c, x + dx, y0, x + dx, y0 + L, clamp(w * .016, 7, 11), fill); text(c, name, x + dx + Math.sign(dx) * 17, y0 + L * .55, { size: 14, align: dx < 0 ? 'right' : 'left' }); };
     bar(m.electric, -r * .55, '#fff', 'electric'); bar(m.magnetic, r * .55, INK, 'magnetic');
+    text(c, 'test charge', x + r + 7, dy + 3, { ...small, align: 'left' });
     dot(c, x, dy, r, { lx: Math.sign(Math.round(m.dot * 50)) * .9, blink: this.t % 4 > 3.85 });
   }
 }

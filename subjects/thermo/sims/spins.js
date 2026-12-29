@@ -10,7 +10,7 @@ export const beta = n => (n <= 0 ? entropy(1) - entropy(0) : n >= N ? entropy(N)
 /** A hundred spins that can only be down (low energy) or up (high energy). */
 export default class Spins extends Sim {
   static defaults = { n: 20 };
-  static controls = { n: { type: 'range', label: 'Spins in the upper level', min: 1, max: N - 1, step: 1, fmt: v => String(v) } };
+  static controls = { n: { type: 'range', label: 'Spins that point up', min: 1, max: N - 1, step: 1, fmt: v => String(v) } };
   init() { this.t = 0; }
   step(dt) { this.t += dt; }
   metrics() { const b = beta(this.p.n); return { n: this.p.n, S: entropy(this.p.n), beta: Math.abs(b) < 1e-9 ? 0 : b, T: 1 / b }; }
@@ -26,7 +26,7 @@ export default class Spins extends Sim {
     // Dot stands on the slope.
     const L = Math.hypot(dx, dy), r = small ? 11 : 20;
     dot(c, x + dy / L * (r + 4), y - dx / L * (r + 4), r, { lx: Math.sign(m.beta), blink: this.t % 4 > 3.85 });
-    text(c, 'energy →', x0 + ww, base - (small ? 10 : 16), { size: small ? 13 : 16, align: 'right' });
+    text(c, 'entropy', x0, top + (small ? 0 : 8), { size: small ? 13 : 16, align: 'left' }); text(c, 'energy →', x0 + ww, base - (small ? 10 : 16), { size: small ? 13 : 16, align: 'right' });
     for (let i = 0; i < N; i++) {
       const up = (i * 37) % N < n, cx = x0 + ww * (i % 50 + .5) / 50, cy = base + (small ? 8 : 20) + (Math.floor(i / 50) + .5) * a * 1.7, d = a * .62 * (up ? -1 : 1);
       c.globalAlpha = up ? 1 : .4; c.fillStyle = INK; c.beginPath(); c.moveTo(cx, cy + d); c.lineTo(cx - a * .36, cy - d * .8); c.lineTo(cx + a * .36, cy - d * .8); c.fill();

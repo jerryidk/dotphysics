@@ -37,8 +37,8 @@ export default class Crowd extends Sim {
     for (let i = 0; i < LEVELS; i++) {
       const y = base - i * dy, half = w * (.2 + .24 * Math.sqrt(i / LEVELS)), k = this.n[i];
       c.fillStyle = PALE; c.fillRect(cx - half, y - 1, half * 2, small ? 1.5 : 3);
-      for (let j = 0; j < k; j++) { const x = cx + (j - (k - 1) / 2) * r * (small ? 3.2 : 2.3), yy = y - r - 1; if (r > 8) dot(c, x, yy, r, { ly: i ? .6 : 0 }); else disc(c, x, yy, Math.max(r, 3.2)); }
+      for (let j = 0; j < k; j++) { const x = cx + (j - (k - 1) / 2) * r * (small ? 2.5 : 2.3), yy = y - r - 1; if (r > 8) dot(c, x, yy, r, { ly: i ? .6 : 0 }); else disc(c, x, yy, Math.max(r, 3.2)); }
     }
-    text(c, KINDS[this.p.kind], w * .05, base - (small ? 8 : 12), { size: small ? 13 : 18, align: 'left' });
+    text(c, 'energy ↑', w * .05, base - (small ? 24 : 36), { size: small ? 13 : 16, align: 'left' }); text(c, KINDS[this.p.kind], w * .05, base - (small ? 8 : 12), { size: small ? 13 : 18, align: 'left' });
   }
 }

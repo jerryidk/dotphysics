@@ -41,7 +41,7 @@ export default class Twinlog extends Sim {
     if (this.p.drive) {
       for (const v of [-9, -6, -3, 0]) { text(c, num(v, 0), x0 - 6, Y(v), { size: 13, align: 'right' }); c.fillStyle = INK; c.globalAlpha = .2; c.fillRect(x0, Y(v) - .5, ww, 1); c.globalAlpha = 1; }
       c.save(); c.beginPath(); c.rect(x0, y1 - hh, ww, hh); c.clip(); for (const l of this.last) trace(c, l.map((v, j) => [X(j * MAX / N), Y(v)]), { width: 1.5, alpha: .3 }); if (this.runs) trace(c, Array.from(this.mean, (v, j) => [X(j * MAX / N), Y(v)]), { width: 5 }); c.restore();
-      text(c, 'log₁₀ of the gap between twins', x0 + 10, y1 - hh + 14, { size: 13, align: 'left' }); if (this.runs) dot(c, X(this.p.t), Y(this.read()), clamp(H2 * .04, 9, 16), { ly: 1 });
+      text(c, 'log₁₀ of the gap between the two runs', x0 + 10, y1 - hh + 14, { size: 13, align: 'left' }); if (this.runs) dot(c, X(this.p.t), Y(this.read()), clamp(H2 * .04, 9, 16), { ly: 1 });
     } else {
       const s = this.swing(), y = y1 - hh / 2; c.fillStyle = INK; c.globalAlpha = .3; c.fillRect(x0, y - .5, ww, 1); c.globalAlpha = 1; trace(c, s.map((v, j) => [X(j / 1200 * MAX), y - v / .22 * hh / 2]), { width: 3 }); text(c, 'angle, swinging free', x0 + ww - 10, y1 - hh + 14, { size: 13, align: 'right' });
     }

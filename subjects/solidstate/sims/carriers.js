@@ -26,8 +26,9 @@ export default class Carriers extends Sim {
     for (let i = 0; i < some(m.n); i++) disc(c, spot(i, .05) * w, lerp(top + r + 2, yc - r - 4, 1 - rnd(i) ** 2), r);
     for (let i = 0; i < some(m.p); i++) disc(c, spot(i, .4) * w, lerp(yv + r + 2, foot - H * .03 - r - 2, rnd(i) ** 2), r, '#fff');
     text(c, 'conduction band', w - 10, yc + 14, { size: 13, align: 'right' }); text(c, 'valence band', w - 10, yv - 13, { size: 13, align: 'right' });
+    text(c, 'gap', w - 10, (yc + yv) / 2, { size: 13, align: 'right' });
     c.strokeStyle = INK; c.lineWidth = 3; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(0, y); c.lineTo(w * .62, y); c.stroke(); c.setLineDash([]);
-    const R = clamp(H * .05, 10, 24); dot(c, w * .3, y, R, { ly: m.mu > m.Eg / 2 ? -.7 : .7, blink: this.t % 4 > 3.85 }); text(c, 'μ', w * .3 + R + 12, y - 12, { size: 18 });
+    const R = clamp(H * .05, 10, 24); dot(c, w * .3, y, R, { ly: m.mu > m.Eg / 2 ? -.7 : .7, blink: this.t % 4 > 3.85 }); text(c, 'μ', w * .3 + R + 12, y + (m.mu > m.Eg * .6 ? 13 : -12), { size: 18 });
     // One bar of fixed length: log n on the left, log p on the right.
     const L = Math.log10(m.n), Q = Math.log10(m.p), x0 = w * .05, len = w * .9, scale = len / 34, a = Math.max(0, L) * scale, b = Math.max(0, Q) * scale, bh = clamp(H * .1, 16, 46), x = x0 + (len - a - b) / 2;
     c.fillStyle = INK; c.fillRect(x, foot + H * .02, a, bh); c.fillStyle = '#fff'; c.fillRect(x + a, foot + H * .02, b, bh); c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(x, foot + H * .02, a + b, bh);

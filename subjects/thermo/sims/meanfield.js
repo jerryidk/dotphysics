@@ -23,6 +23,6 @@ export default class MeanField extends Sim {
     const r = small ? 10 : 18;
     for (const s of m > .01 ? [1, -1] : [0]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(X(s * m), Y(s * m), r + 2.5, 0, 7); c.fill(); dot(c, X(s * m), Y(s * m), r, { lx: s, blink: this.clock % 4 > 3.85 }); }
     const lx = cx - W / 2 + 12, k = small ? 18 : 34, ly = top + f; line(c, [[lx, ly], [lx + k, ly]], small ? 6 : 10); text(c, 'tanh(m Tc/T)', lx + k + 10, ly, { size: f, align: 'left' });
-    line(c, [[lx, ly + f * 1.5], [lx + k, ly + f * 1.5]], small ? 2.5 : 4); text(c, 'm itself', lx + k + 10, ly + f * 1.5, { size: f, align: 'left' });
+    line(c, [[lx, ly + f * 1.5], [lx + k, ly + f * 1.5]], small ? 2.5 : 4); text(c, 'm itself', lx + k + 10, ly + f * 1.5, { size: f, align: 'left' }); text(c, 'm of the neighbours →', cx + W / 2 - 8, base - f, { size: f, align: 'right' });
   }
 }

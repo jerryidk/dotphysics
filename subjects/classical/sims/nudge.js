@@ -22,7 +22,7 @@ export default class Nudge extends Sim {
   init() { this.t = 0; }
   step(dt) { this.t += dt; }
   metrics() { const k = coeffs(this.p.h, this.p.n), e = this.p.eps, rise = k.s1 * e + k.s2 * e * e; return { ...this.p, ...k, S: k.s0 + rise, rise }; }
-  readout() { const m = this.metrics(); return [['Action S', num(m.S)], ['Slope at ε = 0', num(m.s1)]]; }
+  readout() { const m = this.metrics(); return [['Action S, per kg', num(m.S)], ['Slope at ε = 0', num(m.s1)]]; }
   geo(w, h) { const top = headroom(h), H = h - top, tall = w < H * 1.15; return tall ? { a: [w * .08, top, w * .84, H * .46], b: [w * .08, top + H * .52, w * .84, H * .44] } : { a: [w * .04, top, w * .44, H * .95], b: [w * .53, top, w * .43, H * .95] }; }
   drag(px, py, w, h) { const { b } = this.geo(w, h); this.set({ eps: Math.round(clamp((px - b[0]) / b[2] * 4 - 2, -2, 2) * 20) / 20 }); }
   draw(c, w, h) {
@@ -37,7 +37,7 @@ export default class Nudge extends Sim {
     c.save(); c.beginPath(); c.rect(b[0], b[1], b[2], b[3] * .9); c.clip(); c.fillStyle = PALE; c.fillRect(b[0], b[1], b[2], b[3] * .9);
     const es = Array.from({ length: 81 }, (_, i) => -2 + i / 20); trace(c, es.map(e => [bx(e), by(m.s1 * e + m.s2 * e * e)]), { width: 5 });
     trace(c, [[bx(-1.1), by(-1.1 * m.s1)], [bx(1.1), by(1.1 * m.s1)]], { width: 4, color: '#fff' }); disc(c, bx(0), by(0), 5, '#fff'); c.restore();
-    c.fillStyle = INK; c.fillRect(b[0], b[1] + b[3] * .9, b[2], 2); text(c, 'nudge ε', b[0] + b[2] / 2, Math.min(h - 8, b[1] + b[3] * .9 + 13), { size: 13 }); text(c, 'S', b[0] + 12, b[1] + 13, { size: 16 });
+    c.fillStyle = INK; c.fillRect(b[0], b[1] + b[3] * .9, b[2], 2); text(c, 'nudge ε', b[0] + b[2] / 2, Math.min(h - 8, b[1] + b[3] * .9 + 13), { size: 13 }); text(c, 'action S', b[0] + b[2] / 2, b[1] + 11, { size: 13 });
     const r = clamp(b[3] * .07, 9, 18); dot(c, bx(eps), by(m.rise) - r, r, { ly: 1, blink: this.t % 4 > 3.85 });
   }
 }

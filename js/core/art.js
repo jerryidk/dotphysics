@@ -10,6 +10,7 @@ export function dotSvg(mood = 'happy', cls = '') {
 }
 export const glyph = l => `<svg class="glyph" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${l.glyph}</svg>`;
 const I = {
+  back: '<path d="M15 5l-7 7 7 7"/>', ahead: '<path d="M9 5l7 7-7 7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M4 13l5 5L20 7"/>',
   sound: '<path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 010 7"/>', mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4"/>',
   flame: '<path fill="currentColor" stroke="none" d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-2 1-4 2-5 0 2 1 3 2 3 1-3-1-6 2-10z"/>',

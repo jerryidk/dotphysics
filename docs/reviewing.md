@@ -18,3 +18,5 @@ Fix what you are sure of, directly, with small edits. Never rename step, lesson,
 Then run, from the repo root inside `nix develop`: `node tools/check.js <id>`, `node --test test/<id>.test.js`, and once `flock .work/chrome.lock env TABS=4 timeout 170 node tools/playtest.js <id> --out .work/<id>-review/shots` (other agents may share the lock, so run it in the background with a generous timeout). Look at the screenshots of whatever you changed on stage.
 
 Report in under 350 words: errors found and fixed (each in one line: where, what was wrong, what it says now), open judgement calls, final results of the three commands, and your honest verdict on whether a physicist would sign this off.
+
+After the physics review, a second fresh agent edits for clarity with `docs/clarity.md`.

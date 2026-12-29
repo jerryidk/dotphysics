@@ -37,7 +37,7 @@ export default class Slab extends Sim {
     c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(L, top, R - L, H);
     this.fly.forEach((f, i) => { disc(c, X(f.u), Y(f.y), 5); disc(c, X(f.u), Y(f.y), 3.4, '#fff'); });
     for (const [a, b, t0] of this.pops) { const k = (this.t - t0) / .35; c.globalAlpha = 1 - k; disc(c, L + (R - L) * a, Y(b), 5 + 14 * k, '#fff'); c.globalAlpha = 1; }
-    text(c, `target area of one boron-10 nucleus: ${sci(boron(10 ** this.p.e))} barn${this.p.e > 4.95 ? ', roughly' : ''}`, w / 2, h - 12, { size: 13 });
+    text(c, `target one boron-10 nucleus offers: ${sci(boron(10 ** this.p.e))} barn${this.p.e > 4.95 ? ', roughly' : ''}`, w / 2, h - 12, { size: 13 });
     dot(c, 24, Y(.5), clamp(h * .03, 11, 20), { lx: 1, blink: this.t % 4 > 3.85 });
   }
 }

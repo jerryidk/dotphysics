@@ -10,15 +10,19 @@ export const intensity = (x, gap, watch) =>
   sinc(x * 1.05) ** 2 * (1 + visibility(watch) * Math.cos(TAU * gap * x * .9)) / 2;
 
 export default class Slits extends Sim {
-  static defaults = { gap: 4, watch: 0, stream: false };
+  static defaults = { gap: 4, watch: 0, stream: false, landed: 0 };
   static controls = {
     fire: { type: 'action', label: 'Fire one' },
     stream: { type: 'toggle', label: 'Keep firing' },
     gap: { type: 'range', label: 'Distance between the slits', min: 1.5, max: 6, step: .1, fmt: v => `${Math.round(v * 10)} µm` },
-    watch: { type: 'range', label: 'How closely you watch the slits', min: 0, max: 1, step: .01, fmt: v => `${Math.round(v * 100)}%` },
+    watch: { type: 'range', label: 'How well the detector records the path', min: 0, max: 1, step: .01, fmt: v => `${Math.round(v * 100)}%` },
   };
   init() { this.hits = []; this.shots = []; this.total = 0; this.t = 0; this.acc = 0; }
-  changed(c) { if (c.gap || c.watch) { this.hits = []; this.total = 0; this.shots = []; } }
+  /** `landed` puts that many marks on the screen at once, so that a question about the pattern can show it. */
+  changed(c) {
+    if (c.gap || c.watch) { this.hits = []; this.total = 0; this.shots = []; }
+    while (this.total < this.p.landed) { this.land(); this.hits.at(-1).age = 1; }
+  }
   sample() {
     for (;;) {
       const x = Math.random() * 2 - 1;
@@ -30,7 +34,7 @@ export default class Slits extends Sim {
     if (this.hits.length < 5000) this.hits.push({ x: this.sample(), y: Math.random(), age: 0 });
   }
   act(k) { if (k === 'fire') this.shots.push({ t: 0, side: Math.random() < .5 ? -1 : 1 }); }
-  begin(c) { if (c.includes('fire')) this.init(); }
+  begin(c) { this.p.landed = 0; if (c.includes('fire')) this.init(); }
   warm() { while (this.total < 700) this.land(); }
   step(dt) {
     this.t += dt;
@@ -98,6 +102,10 @@ export default class Slits extends Sim {
     const size = clamp(w / 260, 1.6, 2.8);
     for (const p of this.hits) disc(c, cx + p.x * (sw / 2 - 8), top + 10 + p.y * (bottom - top - 20), size + Math.max(0, 1 - p.age) * (this.p.stream ? 2.5 : 9));
     dot(c, cx, src, r, { ly: -1, blink: this.t % 4 > 3.85 });
-    if (!this.total && !this.shots.length && !this.p.stream) text(c, 'Screen', cx, (top + bottom) / 2, { size: 15 });
+    const small = { size: h < 380 ? 12 : 14 }, ey = wall + 24, watched = this.p.watch > .01;
+    text(c, 'screen', pad, bottom + 12, { ...small, align: 'left' });
+    text(c, 'two slits', w - pad, wall - 15, { ...small, align: 'right' });
+    if (watched) text(c, 'detector', cx + g + 62, ey, { ...small, align: 'left' });
+    if (!watched || src - ey > 30) text(c, 'electron', cx + 8 + (this.p.stream ? below + g + 16 : r), src, { ...small, align: 'left' });
   }
 }

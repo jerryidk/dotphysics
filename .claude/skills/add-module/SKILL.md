@@ -46,7 +46,7 @@ Then add 3 to 8 challenges (`docs/authoring.md`, Challenges). Look for them wher
 
 1. `node tools/check.js <id>`, `node --test test/*.test.js` and `node tools/playtest.js <id>` all pass. Run them in parallel.
 2. Look at the screenshots, phone ones too. Check overlaps, cut-off equations and whether the simulation shows what the text says.
-3. Recompute every number, sign, factor of 2 and unit from the source. The check can't see a wrong claim. Then have a separate agent that didn't write the subject review it with the brief in `docs/reviewing.md`. Don't skip this: in the first five subjects it found currents running the wrong way, "wrong" options that were right, and a drag force 1.8 times too strong, all with every check passing.
+3. Recompute every number, sign, factor of 2 and unit from the source. The check can't see a wrong claim. Then have a separate agent that didn't write the subject review it with the brief in `docs/reviewing.md`. Don't skip this: in the first five subjects it found currents running the wrong way, "wrong" options that were right, and a drag force 1.8 times too strong, all with every check passing. After the physics review, have another fresh agent edit for clarity with `docs/clarity.md`. Physics reviewers know the subject, so they read past undefined words and questions that don't say which object they mean.
 4. Go through the ledger again: is every symbol in each `passage` taught or tappable?
 
 Report what you built, what you simplified, and anything in the source you were unsure about.

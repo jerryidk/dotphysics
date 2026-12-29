@@ -20,7 +20,8 @@ export default class Hall extends Sim {
   };
   init() { this.t = 0; this.V = 0; this.q = Array.from({ length: 34 }, (_, i) => ({ x: (i * .618) % 1, y: (Math.sin(i * 12.9898 + 4) * 43758.5453 % 1 + 1) % 1, vy: 0 })); }
   target() { return hallVoltage(this.p.B, 10 ** this.p.N * 1e6, this.p.positive ? 1 : -1); }
-  changed(c) { if (c.positive !== undefined) this.V = 0; }
+  /** A new situation set by a lesson shows its settled voltage. Only the learner's own changes build up slowly. */
+  changed(c) { if (!this.enabled?.length) this.V = this.target(); else if (c.positive !== undefined) this.V = 0; }
   step(dt) {
     this.t += dt; const goal = this.target(), lack = goal ? 1 - this.V / goal : 0, sign = this.p.positive ? 1 : -1; this.V += (goal - this.V) * Math.min(1, dt * 1.6);
     // While the edges are not yet charged enough, the magnetic push wins and carriers move down.
@@ -33,11 +34,12 @@ export default class Hall extends Sim {
     const top = headroom(h), H = h - top, y0 = top + H * .17, y1 = top + H * .83, { B, positive } = this.p, r = clamp(H * .045, 8, 20), e = clamp(H * .035, 5, 16);
     c.fillStyle = '#ffd3e4'; c.fillRect(0, y0, w, y1 - y0); c.fillStyle = INK; c.fillRect(0, y0 - 4, w, 4); c.fillRect(0, y1, w, 4);
     // The field comes out of the page: arrow tips.
-    const gap = clamp(w / 9, 42, 86); for (let x = gap / 2; x < w; x += gap) for (let y = top + gap * .3; y < h; y += gap) { c.strokeStyle = INK; c.globalAlpha = .45; c.lineWidth = 2; if (B > 0 && !(y > y1 && Math.abs(x - w / 2) < w * .16 + 60) && Math.abs(y - y0) > 14 && Math.abs(y - y1) > 14) { c.beginPath(); c.arc(x, y, 3 + 6 * B / 2, 0, Math.PI * 2); c.stroke(); disc(c, x, y, 1.5 + B); } c.globalAlpha = 1; }
+    const gap = clamp(w / 9, 42, 86); for (let x = gap / 2; x < w; x += gap) for (let y = top + gap * .3; y < y1; y += gap) { if (y < y0 && x > w - 110) continue; c.strokeStyle = INK; c.globalAlpha = .45; c.lineWidth = 2; if (B > 0 && Math.abs(y - y0) > 14 && Math.abs(y - y1) > 14) { c.beginPath(); c.arc(x, y, 3 + 6 * B / 2, 0, Math.PI * 2); c.stroke(); disc(c, x, y, 1.5 + B); } c.globalAlpha = 1; }
     const s = clamp(Math.abs(this.V) / .012, 0, 1) ** .5, lowerPlus = this.V > 0;
     for (const [y, plus] of [[y0 + e, !lowerPlus], [y1 - e, lowerPlus]]) for (let x = gap / 4; x < w; x += gap / 2) { if (s < .08) continue; c.globalAlpha = s; c.fillStyle = plus ? '#fff' : INK; c.beginPath(); c.arc(x, y, e * .85, 0, Math.PI * 2); c.fill(); c.strokeStyle = plus ? INK : '#fff'; c.lineWidth = 2; if (plus) c.stroke(); c.beginPath(); c.moveTo(x - e * .45, y); c.lineTo(x + e * .45, y); if (plus) { c.moveTo(x, y - e * .45); c.lineTo(x, y + e * .45); } c.stroke(); c.globalAlpha = 1; }
     const lo = y0 + 2 * e + r, hi = y1 - 2 * e - r;
     this.q.forEach((q, i) => { const X = q.x * (w + 4 * r) - 2 * r, Y = lerp(lo, hi, q.y); if (positive) { disc(c, X, Y, r); disc(c, X, Y, r - 3, '#fff'); text(c, '+', X, Y, { size: r * 1.6, weight: 700 }); } else dot(c, X, Y, r, { lx: -1, blink: (this.t + i) % 5 > 4.85 }); });
-    const a = w * .34, y = top + H * .925; c.strokeStyle = INK; c.fillStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(a + 60, y); c.lineTo(a + w * .32 - 10, y); c.stroke(); c.beginPath(); c.moveTo(a + w * .32, y); c.lineTo(a + w * .32 - 15, y - 8); c.lineTo(a + w * .32 - 15, y + 8); c.fill(); text(c, 'current', a, y, { size: 14, align: 'left' });
+    const a = w * .37, y = top + H * .925; c.strokeStyle = INK; c.fillStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(a + 60, y); c.lineTo(a + w * .3 - 10, y); c.stroke(); c.beginPath(); c.moveTo(a + w * .3, y); c.lineTo(a + w * .3 - 15, y - 8); c.lineTo(a + w * .3 - 15, y + 8); c.fill(); text(c, 'current', a, y, { size: 14, align: 'left' });
+    const size = { size: w < 500 ? 13 : 14 }; text(c, 'upper edge', w - 8, y0 - 13, { ...size, align: 'right' }); text(c, 'lower edge', w - 8, y, { ...size, align: 'right' }); if (B > 0) text(c, 'field: towards you', 8, y, { ...size, align: 'left' });
   }
 }

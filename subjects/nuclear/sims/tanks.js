@@ -15,7 +15,7 @@ export default class Tanks extends Sim {
     T2: { type: 'range', label: 'Half-life of the daughter', min: 1, max: 20, step: 1, fmt: v => `${v} s` },
   };
   init() { this.clock = 0; }
-  changed(c) { if (c.T1 || c.T2) this.p.t = 0; }
+  changed(c) { if ((c.T1 || c.T2) && !c.t) this.p.t = 0; }
   begin() { this.p.t = 0; }
   act(k) { if (k === 'restart') this.p.t = 0; }
   warm() { this.auto = true; }

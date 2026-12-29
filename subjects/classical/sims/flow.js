@@ -17,7 +17,7 @@ export function advance(pts, h, g) {
 }
 const END = 24, SPEED = 1.5, PM = 2.7;
 
-/** The map of all states of a pendulum: angle across, momentum up. A crowd of states drifts over it. */
+/** The phase space of a pendulum: angle across, momentum up. A crowd of states moves through it. */
 export default class Flow extends Sim {
   static defaults = { q0: 0, p0: 1, g: 0, crowd: false };
   static controls = {
@@ -42,7 +42,7 @@ export default class Flow extends Sim {
     this.trail.push([...this.pt]); if (this.trail.length > 300) this.trail.shift();
   }
   metrics() { return { ...this.p, t: this.t, H: H(this.p.q0, this.p.p0), size: this.size }; }
-  readout() { return this.p.crowd ? [['Area of the crowd', `${(this.size * 100).toFixed(0)}%`], ['Time', this.t.toFixed(1)]] : [['Angle', `${num(((this.pt[0] + Math.PI) % TAU + TAU) % TAU * 180 / Math.PI - 180, 0)}°`], ['Momentum', num(this.pt[1])]]; }
+  readout() { return this.p.crowd ? [['Area of the patch', `${(this.size * 100).toFixed(0)}%`], ['Time', this.t.toFixed(1)]] : [['Angle', `${num(((this.pt[0] + Math.PI) % TAU + TAU) % TAU * 180 / Math.PI - 180, 0)}°`], ['Momentum', num(this.pt[1])]]; }
   geo(w, h) { const top = headroom(h), T = h - top, mw = w * .75; return { top, T, mw, cx: mw / 2, cy: top + T * .5, ux: mw / TAU, uy: T * .5 / PM }; }
   draw(c, w, h) {
     const { top, T, mw, cx, cy, ux, uy } = this.geo(w, h), X = q => cx + q * ux, Y = p => cy - p * uy, wrap = q => ((q + Math.PI) % TAU + TAU) % TAU - Math.PI;
@@ -56,6 +56,7 @@ export default class Flow extends Sim {
     text(c, 'angle', mw - 8, cy + 13, { size: 13, align: 'right' }); text(c, 'momentum', cx + 6, top + 12, { size: 13, align: 'left' });
     // The pendulum that the marked state stands for.
     const x = w * .875, L = Math.min(w * .085, T * .3), y = cy, bx = x + Math.sin(q) * L, by = y + Math.cos(q) * L; c.strokeStyle = INK; c.lineWidth = 2; c.globalAlpha = .4; c.setLineDash([2, 7]); c.beginPath(); c.arc(x, y, L, 0, TAU); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    text(c, 'pendulum', x, Math.min(h - 10, y + L + clamp(L * .3, 9, 20) + 14), { size: 13 });
     trace(c, [[x, y], [bx, by]], { width: 5 }); disc(c, x, y, 5); dot(c, bx, by, clamp(L * .3, 9, 20), { lx: clamp(p * Math.cos(q), -1, 1), ly: clamp(-p * Math.sin(q), -1, 1) });
   }
 }

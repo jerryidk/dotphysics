@@ -75,6 +75,8 @@ aside { display: grid; gap: 34px } aside p { color: var(--mute); font-size: 16px
 
 /* Player */
 .player { height: 100%; display: grid; grid-template: 68px minmax(0, 1fr) / minmax(0, 1.35fr) minmax(380px, 1fr) }
+.stage.quiet .readout { visibility: hidden }
+.iconbtn:disabled { opacity: .25; cursor: default }
 .player > header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 0 max(2vw, 12px); font: 700 20px var(--display) }
 .iconbtn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; padding: 0; flex: none } .iconbtn:hover { background: var(--soft) }
 .bar { flex: 1; height: 16px; border-radius: 8px; background: var(--soft); overflow: hidden } .bar i { display: block; height: 100%; border-radius: 8px; background: var(--lesson); transition: width .5s cubic-bezier(.3, 1.4, .5, 1) }
@@ -122,6 +124,8 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 .eq { display: block; overflow-x: auto; overflow-y: hidden; padding: 4px 0; max-width: 100% } .eq .katex-display { margin: 0; padding: 4px 1px } .eq.main { font-size: 22px } .panel .eq.main .katex-display, .panel .eq.live .katex-display { text-align: left } .panel .katex-display > .katex { text-align: left }
 .eq.live { font-size: 20px; background: var(--soft); border-radius: 14px; padding: 10px 16px }
 [data-g] { border-bottom: 3px solid var(--lesson); cursor: help; border-radius: 1px } [data-g]:hover { background: color-mix(in srgb, var(--lesson) 35%, transparent) }
+.nb { white-space: nowrap }
+.gloss .here { margin-top: 10px; padding-top: 10px; border-top: 2px solid color-mix(in srgb, currentColor 25%, transparent) }
 .gloss { position: fixed; z-index: 20; width: min(320px, calc(100vw - 24px)); padding: 16px 20px 18px; border-radius: 20px; background: var(--ink); color: var(--bg); font-size: 16px; animation: rise .15s ease-out } .gloss .big { font-size: 28px; margin-bottom: 6px } .gloss [data-g] { border: 0 }
 .words { display: grid; gap: 18px } .words div { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 18px; align-items: center } .words dt { min-height: 76px; display: grid; place-items: center; border-radius: 18px; background: var(--lesson); color: #1b1613; font-size: 21px; padding: 6px } .words dd { font-family: inherit; font-size: 16px } .words dd b { display: block; font-size: 17px }
 .words.book { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); margin-bottom: 48px } .words.book dt { background: var(--soft); color: var(--ink) }

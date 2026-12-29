@@ -16,6 +16,6 @@ export default class Zeno extends Sim {
     const base = top + H * .92, bh = H * .34, bw = w * .88 / 20;
     c.fillStyle = PALE; c.fillRect(w * .06, base - bh, w * .88, bh);
     for (let n = 1; n <= 20; n++) { c.fillStyle = INK; c.globalAlpha = n === N ? 1 : n < N ? .55 : 0; c.fillRect(w * .06 + (n - 1) * bw + 1.5, base - bh * turned(n), bw - 3, bh * turned(n)); }
-    c.globalAlpha = 1; text(c, '100%', w * .06, base - bh - 12, { align: 'left', size: 13 });
+    c.globalAlpha = 1; text(c, '100% chance to arrive', w * .06, base - bh - 12, { align: 'left', size: 13 });
   }
 }

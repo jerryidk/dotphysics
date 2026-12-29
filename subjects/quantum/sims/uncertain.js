@@ -9,8 +9,8 @@ const GHOSTS = Array.from({ length: 15 }, (_, i) => (i - 7) / 7 * 1.9);
 export default class Uncertain extends Sim {
   static defaults = { dx: 1.4 };
   static controls = {
-    dx: { type: 'range', label: 'Blur in position', min: .3, max: 2.4, step: .01, fmt: v => v.toFixed(2) },
-    free: { type: 'action', label: 'Let go' },
+    dx: { type: 'range', label: 'Position blur', min: .3, max: 2.4, step: .01, fmt: v => v.toFixed(2) },
+    free: { type: 'action', label: 'Let the electron go' },
   };
   init() { this.t = 0; this.time = 0; this.free = false; this.moved = 0; this.lo = 9; this.hi = 0; this.freed = 0; }
   changed(c) {
@@ -29,7 +29,7 @@ export default class Uncertain extends Sim {
   drag(px, py, w) { this.set({ dx: Math.round(clamp(Math.abs(px - w / 2) / (w / 11), .3, 2.4) * 100) / 100 }); }
   draw(c, w, h) {
     const top = headroom(h), H = h - top, u = w / 11, cx = w / 2;
-    const y1 = top + H * .44, y2 = top + H * .88, max = H * .3;
+    const y1 = top + H * .44, y2 = Math.min(top + H * .88, h - 32), max = H * .3;
     const row = (y, sig, label) => {
       const amp = clamp(max * .8 / sig, 6, max);
       hill(c, 0, w, y, a => amp * Math.exp(-(((a - .5) * 11 / sig) ** 2) / 2), PALE, 220);
@@ -43,12 +43,12 @@ export default class Uncertain extends Sim {
       return amp;
     };
     const sig = this.now();
-    row(y1, sig, w < 420 ? 'Where' : 'Where Dot is');
+    row(y1, sig, w < 420 ? 'Position' : 'Where the electron might be');
     const r = clamp(H * .055, 11, 24);
     for (const g of GHOSTS) dot(c, cx + g * sig * u, y1 - r - 2, r, { alpha: .13 + .1 * Math.exp(-g * g / 2), lx: g / 2 });
     dot(c, cx, y1 - r - 2, r, { alpha: clamp(1.15 - sig * .5, 0, 1), blink: this.t % 4 > 3.85 });
 
-    const dp = speedSpread(this.p.dx), amp2 = row(y2, dp, w < 420 ? 'Speed' : 'How fast it moves');
+    const dp = speedSpread(this.p.dx), amp2 = row(y2, dp, w < 420 ? 'Speed' : 'How fast it might be going');
     c.save(); c.strokeStyle = INK; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round';
     for (const g of [-1.6, -.8, .8, 1.6]) {
       const L = g * dp * u, y = y2 - 14 - (Math.abs(g) < 1 ? 16 : 0);

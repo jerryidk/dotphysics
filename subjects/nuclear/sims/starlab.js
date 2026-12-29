@@ -27,6 +27,7 @@ export default class StarLab extends Bench {
     c.fillStyle = PALE; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.fillStyle = INK; for (let k = -3; k >= -10; k--) { c.globalAlpha = .2; c.fillRect(x0, Y(10 ** k), x1 - x0, 1.5); c.globalAlpha = 1; if (k % 2 === 0 && k > -10 && (h > 380 || k % 4 === 0)) text(c, `10${sup(k)}`, x0 + 6, Y(10 ** k) - 1, { size: 13, align: 'left' }); }
     this.data.forEach((d, i) => { if (d[1]) disc(c, X(this.x(i)), Y(d[0] / d[1]), h < 380 ? 2.4 : 4); }); c.fillRect(x0, y1, x1 - x0, 2);
     for (const v of [300, 500, 700]) text(c, String(v), X(v), y1 + 15, { size: 13 }); text(c, 'keV', x1, y1 + 15, { size: 13, align: 'right' });
+    text(c, 'cross-section in barn', x1 - 6, y1 - 11, { size: 13, align: 'right' });
     const m = this.mean(); c.globalAlpha = .5; c.fillRect(X(this.p.E) - 1, y0, 2, y1 - y0); c.globalAlpha = 1; if (m !== null) { disc(c, X(this.p.E), Y(m), 9); disc(c, X(this.p.E), Y(m), 5, '#fff'); }
   }
 }

@@ -25,22 +25,22 @@ export default [
   },
   {
     id: 'two-clocks', title: 'Two clocks in one box', color: '#7cc4ff', points: 200, needs: ['no-hands'], sim: 'counter', lab: ['run', 'read', 'lead', 'x'],
-    hook: 'A sample holds two radioactive kinds at once. Tell them apart by listening.',
-    brief: t`The counter clicks for both kinds, and for the room as well. Every kind decays into something stable, and the counter catches both equally well. Clicks come at random, so repeat your counts.`,
+    hook: 'A sample holds two kinds of radioactive nuclei at once. Tell them apart by counting clicks.',
+    brief: t`The sample holds two kinds of radioactive nuclei. The counter clicks when either kind decays, and also from radiation in the room. Both kinds decay into something stable, and the counter catches both equally well. Clicks come at random, so repeat your counts.`,
     make: r => ({ a1: 1500 + 800 * r(), T1: Math.round((9 + 9 * r()) * 10) / 10, a2: 500 + 200 * r(), T2: Math.round(150 + 80 * r()), bg: 25 + 20 * r() }),
     flags: [
       { id: 'slow', ask: 'The longer half-life', unit: 'min', answer: s => s.T2, tol: .035, near: [[s => s.T2 / Math.LN2, t`That is the mean lifetime $1/\lambda$. The half-life is shorter by $\ln2$.`], [s => s.T2 / 60, 'The right value in hours. The flag wants minutes.']] },
       { id: 'fast', ask: 'The shorter half-life', unit: 'min', answer: s => s.T1, tol: .05, near: [[s => s.T1 / Math.LN2, t`That is the mean lifetime $1/\lambda$. The half-life is shorter by $\ln2$.`]] },
       { id: 'mix', ask: 'At the start, how many short-lived nuclei were there for each long-lived one?', answer: s => s.a1 * s.T1 / (s.a2 * s.T2), tol: .08, near: [[s => s.a1 / s.a2, t`That is the ratio of activities. The number of nuclei is $N=\mathcal A/\lambda$.`], [s => s.a2 * s.T2 / (s.a1 * s.T1), 'Upside down.']] },
     ],
-    hints: ['The curve never reaches zero. What is left at the end isn’t the sample. The third control helps.', 'Take the room away from every reading. On a log scale, what remains at late times is a straight line.', t`Fit that line at late times, extend it back to the start and subtract it. The rest is the short-lived kind alone. Its slope gives $T_1$, and $N=\mathcal A\,T_{1/2}/\ln2$.`],
-    writeup: [[t`R(t)=\mathcal A_1\,2^{-t/T_1}+\mathcal A_2\,2^{-t/T_2}+R_0`, 'Work from late to early times: first the room, then the long-lived kind, then the short-lived one. Each step removes one unknown.'], [t`\frac{N_1}{N_2}=\frac{\mathcal A_1T_1}{\mathcal A_2T_2}`, 'The kind that clicks loudest need not be the most common. It may only be in a hurry.']],
+    hints: ['The curve never reaches zero. What is left at the end comes from the room, not the sample. You can count the room alone with “Keep the sample outside”.', 'Take the room away from every reading. On a log scale, what remains at late times is a straight line.', t`Fit that line at late times, extend it back to the start and subtract it. The rest is the short-lived kind alone. Its slope gives $T_1$, and $N=\mathcal A\,T_{1/2}/\ln2$.`],
+    writeup: [[t`R(t)=\mathcal A_1\,2^{-t/T_1}+\mathcal A_2\,2^{-t/T_2}+R_0`, 'Work from late to early times: first the room, then the long-lived kind, then the short-lived one. Each step removes one unknown.'], [t`\frac{N_1}{N_2}=\frac{\mathcal A_1T_1}{\mathcal A_2T_2}`, 'The kind that clicks most often need not be the most common. It may only decay faster.']],
     texts: [['Krane, Introductory Nuclear Physics', 'the chapter on radioactive decay'], ['Search for', '“decay curve analysis” and “background subtraction”']],
   },
   {
     id: 'too-close', title: 'Too close for Rutherford', color: '#ffc83d', points: 300, needs: ['bounced-back', 'missing-mass'], sim: 'probe', set: { th: 90 }, lab: ['run', 'read', 'E', 'th'],
     hook: 'An unnamed foil. Push alphas closer and closer until the point charge turns out to have a size.',
-    brief: t`At low energy the alphas see only a charge. When they touch the nucleus some are swallowed, and fewer scatter than Rutherford’s formula says. Angles and energies are given in the centre-of-mass frame.`,
+    brief: t`Alphas scatter off a foil of one unknown kind of nucleus. At low energy they feel only its charge. When they touch the nucleus some are swallowed, and fewer scatter than Rutherford’s formula says. Angles and energies are given in the centre-of-mass frame.`,
     data: [[t`$e^2/4\pi\varepsilon_0$`, '1.44 MeV fm'], ['Contact', 'where the count is half of Rutherford’s'], ['At contact', t`the closest distance is $1.45\,(A^{1/3}+4^{1/3})$ fm`], ['Units', t`$1\ \text{fm}^2=10$ mb`]],
     make: r => { const [Z, A] = [[28, 58], [32, 74], [40, 90], [46, 106], [50, 120], [58, 140], [66, 162]][Math.floor(r() * 7)]; return { Z, A }; },
     flags: [
@@ -54,15 +54,15 @@ export default [
   },
   {
     id: 'one-bounce', title: 'One bounce', color: '#69d391', points: 300, needs: ['slow'], sim: 'kick', lab: ['run', 'm'],
-    hook: 'Neutrons bounce once off something unknown. Say what it is, and how well it would slow them.',
-    brief: t`The beam has exactly 1000 keV. In the centre-of-mass frame the neutrons leave equally in all directions. The detector blurs each energy by about 12 keV. The target contains one kind of nucleus.`,
+    hook: 'Neutrons bounce once off an unknown nucleus. Say how heavy it is, and how well it would slow them.',
+    brief: t`The neutrons in the beam have exactly 1000 keV. Each bounces once off a nucleus in the target. In the centre-of-mass frame the neutrons leave equally in all directions. The detector blurs each energy by about 12 keV. The target contains one kind of nucleus.`,
     data: [['Goal of slowing', 'from 2 MeV to 1 eV'], ['Assumed', 'nuclei at rest, elastic bounces only']],
     make: r => ({ A: [4, 7, 9, 12, 14, 16, 19][Math.floor(r() * 7)] }),
     flags: [
       { id: 'A', ask: t`The mass number $A$ of the target`, answer: s => s.A, abs: .45, near: [[s => { const a = ((s.A - 1) / (s.A + 1)) ** 2; return (1 + a) / (1 - a); }, t`You took the edge to be $\frac{A-1}{A+1}$. That is the ratio of speeds. Energies go as the square.`]] },
-      { id: 'n', ask: t`The average number of bounces needed to slow down (use the whole number $A$)`, answer: s => Math.log(2e6) / xiOf(s.A), tol: .012, near: [[s => Math.log(2e6) / -Math.log((1 + ((s.A - 1) / (s.A + 1)) ** 2) / 2), t`You took the logarithm of the average energy. You need the average of the logarithm, $\overline{\ln(E/E')}$.`]] },
+      { id: 'n', ask: t`The average number of bounces off this nucleus that slow a neutron from 2 MeV to 1 eV (use the whole number $A$)`, answer: s => Math.log(2e6) / xiOf(s.A), tol: .012, near: [[s => Math.log(2e6) / -Math.log((1 + ((s.A - 1) / (s.A + 1)) ** 2) / 2), t`You took the logarithm of the average energy. You need the average of the logarithm, $\overline{\ln(E/E')}$.`]] },
     ],
-    hints: ['The lowest energy belongs to a head-on bounce.', t`The energies fill the range from $\alpha E$ to $E$ evenly, with $\alpha=\left(\frac{A-1}{A+1}\right)^2$. The edge sits where the count is half of the plateau.`, t`Average over the even spread: $\xi=\frac{1}{1-\alpha}\int_\alpha^1\ln\frac1x\,dx=1+\frac{\alpha\ln\alpha}{1-\alpha}$. Then divide $\ln(E_{\text{start}}/E_{\text{end}})$ by it.`],
+    hints: ['The lowest energy a neutron can have after its bounce belongs to a head-on hit.', t`The energies fill the range from $\alpha E$ to $E$ evenly, with $\alpha=\left(\frac{A-1}{A+1}\right)^2$. The edge sits where the count is half of the plateau.`, t`Average over the even spread: $\xi=\frac{1}{1-\alpha}\int_\alpha^1\ln\frac1x\,dx=1+\frac{\alpha\ln\alpha}{1-\alpha}$. Then divide $\ln(E_{\text{start}}/E_{\text{end}})$ by it.`],
     writeup: [[t`\frac{E'}{E}=\frac{A^2+1+2A\cos\theta}{(A+1)^2}`, t`$E'$ is linear in $\cos\theta$, and all values of $\cos\theta$ are equally likely. Hence the flat box.`], [t`\alpha=\left(\frac{A-1}{A+1}\right)^2\Rightarrow A=\frac{1+\sqrt\alpha}{1-\sqrt\alpha}`, 'The left edge of the box weighs the nucleus.'], [t`\bar n=\frac{\ln(2\times10^6)}{\xi},\quad\xi=1+\frac{\alpha\ln\alpha}{1-\alpha}`, 'Each bounce multiplies the energy by a random factor. Products become sums under a logarithm, and sums have simple averages.']],
     texts: [['Krane, Introductory Nuclear Physics', 'the chapter on neutron physics, on moderation'], ['Search for', '“neutron moderation” and “average logarithmic energy decrement”']],
   },
@@ -74,7 +74,7 @@ export default [
     make: r => { const G = .09 + .08 * r(); return { E0: Math.round((4.3 + 1.4 * r()) * 100) / 100, G, Gn: G * (.09 + .08 * r()) }; },
     flags: [
       { id: 'tau', ask: 'The mean lifetime of the excited nucleus', unit: 'fs', answer: s => HBAR / s.G * 1e15, tol: .05, near: [[s => HBAR / (s.G * dipWidth(depth(s))) * 1e15, t`You used the width of the dip. The dip saturates, so it is wider than the cross-section. Go back to $\sigma$ first.`], [s => 2 * HBAR / s.G * 1e15, t`Twice too long. $\Gamma$ is the full width, not the half width.`]] },
-      { id: 'gn', ask: t`The neutron width $\Gamma_n$`, unit: 'meV', answer: s => s.Gn * 1000, tol: .06, near: [[s => s.Gn * 750, t`Include the spin factor $g=\frac{2J+1}{2(2I+1)}$.`], [s => s.Gn * 4000, t`At the peak $\frac{\Gamma_n\Gamma}{\Gamma^2/4}=\frac{4\Gamma_n}{\Gamma}$. You lost the 4.`]] },
+      { id: 'gn', ask: t`The neutron width $\Gamma_n$, the part of $\Gamma$ for decays that send the neutron out again`, unit: 'meV', answer: s => s.Gn * 1000, tol: .06, near: [[s => s.Gn * 750, t`Include the spin factor $g=\frac{2J+1}{2(2I+1)}$.`], [s => s.Gn * 4000, t`At the peak $\frac{\Gamma_n\Gamma}{\Gamma^2/4}=\frac{4\Gamma_n}{\Gamma}$. You lost the 4.`]] },
     ],
     hints: [t`The beam fades as $e^{-n\sigma x}$. Undo that before you look for a width.`, t`$n\sigma x=-\ln(\text{share let through})$. Its full width at half height is $\Gamma$, and $\tau=\hbar/\Gamma$.`, t`The total cross-section peaks at $\sigma_0=4\pi\rlap{\raisebox{0.28em}{-}}\lambda^2\,g\,\Gamma_n/\Gamma$ with $g=\frac{2J+1}{2(2I+1)}=\frac34$. If the bottom of the dip is noisy, fit the sides: $1/\sigma$ is a parabola in $E$, apart from the slow $1/E$ in front.`],
     writeup: [[t`T(E)=e^{-n\sigma(E)x}\;\Rightarrow\;\sigma(E)=-\frac{\ln T}{nx}`, 'Where the foil is nearly black, a large change of the cross-section hardly shows. So the dip has a flat bottom and looks too wide.'], [t`\sigma(E)=\pi\rlap{\raisebox{0.28em}{-}}\lambda^2\,g\,\frac{\Gamma_n\Gamma}{(E-E_0)^2+\Gamma^2/4}`, t`Summed over every way out, $\Gamma_b$ becomes $\Gamma$. This is the total cross-section.`], [t`\tau=\frac\hbar\Gamma,\qquad\Gamma_n=\frac{\sigma_0\,\Gamma}{4\pi\rlap{\raisebox{0.28em}{-}}\lambda^2g}`, 'Width gives the lifetime, height gives the share of decays that return the neutron. Here that is about one in ten. In the other cases the nucleus settles by gamma rays.']],
@@ -83,7 +83,7 @@ export default [
   {
     id: 'star-lab', title: 'Bring a star into the lab', color: '#ff9f45', points: 500, needs: ['stars', 'no-hands'], sim: 'starlab', lab: ['run', 'read', 'E'],
     hook: 'Your accelerator can’t reach the energies of a star. Work out what happens there anyway.',
-    brief: t`Protons hit an unknown light nucleus. You can measure the fusion cross-section above 200 keV, but the star works far below, at 30 million kelvin. The S-factor changes slowly, and in a straight line, with energy.`,
+    brief: t`Protons hit a target of one unknown light nucleus. You can measure the fusion cross-section above 200 keV, but the star works far below, at 30 million kelvin. The S-factor changes slowly, and in a straight line, with energy.`,
     data: [[t`$\mu c^2$`, '870 MeV'], [t`$\alpha$`, '1/137.04'], [t`$k$`, t`$8.617\times10^{-8}$ keV per kelvin`], [t`$\sigma(E)$`, t`$\frac{S(E)}{E}\,e^{-\sqrt{E_G/E}}$, no resonances nearby`]],
     make: r => ({ Z: 3 + Math.floor(5 * r()), S: Math.round((.6 + 4 * r()) * 100) / 100, k: (2 + 3 * r()) * 1e-4 }),
     flags: [
