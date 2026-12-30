@@ -20,7 +20,7 @@ node tools/playtest.js       # plays every lesson in Chrome (add a subject id to
 nix build          # test, then put the static site in ./result
 ```
 
-Every push to `main` runs the tests and publishes the site to GitHub Pages (`.github/workflows/site.yml`). Pull requests are only tested.
+Every push to `main` runs the tests and puts the built site on the `build` branch, which GitHub Pages serves (`.github/workflows/site.yml`). Don't edit that branch by hand. Pull requests are only tested.
 
 If Nix says flakes are disabled, add `experimental-features = nix-command flakes` to `~/.config/nix/nix.conf`.
 
