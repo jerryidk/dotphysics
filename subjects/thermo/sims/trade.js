@@ -34,7 +34,7 @@ export default class Trade extends Sim {
     }
   }
   step(dt) {
-    this.t += dt; this.mix(Math.max(1, Math.round(dt * 400)), this.p.open);
+    this.t += dt; this.mix(Math.max(1, Math.round(dt * 650)), this.p.open);
     if (this.p.open) this.touch += dt;
   }
   a() { return sum(this.q, 0, NA); }

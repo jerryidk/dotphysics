@@ -1,3 +1,4 @@
+import './seed.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rk4, simpson, slopeOf } from '../subjects/classical/sims/kit.js';
@@ -43,7 +44,7 @@ test('classical: the bead leaves the bottom at the critical spin', () => {
   near(turning(rest(1.8), 0, 1.8), 0, 1e-9);
   // Balance of forces in the lab: the wire's push N gives N cosθ = mg and N sinθ = mω²R sinθ.
   const s = 1.8, th = rest(s), N = 9.8 / Math.cos(th); near(N * Math.sin(th), (2 * Math.PI * s) ** 2 * R * Math.sin(th), 1e-9);
-  const sim = new Hoop({ spin: 1.41 }); for (let i = 0; i < 900; i++) sim.step(.033); near(sim.metrics().angle, rest(1.41) * 180 / Math.PI, 1.5);
+  const sim = new Hoop({ spin: 1.41 }); let sum = 0; for (let i = 0; i < 2400; i++) { sim.step(.033); if (i >= 900) sum += sim.metrics().angle / 1500; } near(sum, rest(1.41) * 180 / Math.PI, 1.5); // averaged, because the bead is jostled
 });
 test('classical: the effective potential and its derivatives agree', () => {
   for (const [a, l] of [[.4, 2], [1.3, .5], [2, 2.7]]) { near(slopeOf(x => veff(x, l), a), dveff(a, l), 1e-9); near(slopeOf(x => dveff(x, l), a), d2veff(a, l), 1e-9); }

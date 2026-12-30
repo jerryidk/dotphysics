@@ -1,3 +1,4 @@
+import './seed.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { covered, filled, height } from '../subjects/solidstate/sims/stack.js';

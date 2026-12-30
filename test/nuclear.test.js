@@ -1,3 +1,4 @@
+import './seed.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ATOM, deflect, headOn, track } from '../subjects/nuclear/sims/gold.js';

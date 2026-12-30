@@ -1,3 +1,4 @@
+import './seed.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Mixing, { allLeft } from '../subjects/thermo/sims/mixing.js';
@@ -17,7 +18,7 @@ test('thermo: the hill of arrangements narrows as 1/√N', () => {
 });
 test('thermo: wandering drops are all on the left as often as counting says', () => {
   const s = new Mixing({ N: 3 }); let hit = 0, n = 0;
-  for (let i = 0; i < 400000; i++) { s.move(.03); if (s.home) hit++; n++; }
+  for (let i = 0; i < 1200000; i++) { s.move(.03); if (s.home) hit++; n++; }
   near(hit / n, allLeft(3), .012);
 });
 
@@ -75,7 +76,7 @@ import * as tilt from '../subjects/thermo/sims/tilt.js';
 test('thermo: the jiggling chain has the length that statistical mechanics predicts', () => {
   for (const x of [.5, 1.6, 4]) { // I₁/I₀ by direct integration over the angle, then by the random dynamics
     let a = 0, b = 0; for (let i = 0; i < 2000; i++) { const q = Math.PI * (i + .5) / 1000, w = Math.exp(x * Math.cos(q)); a += w * Math.cos(q); b += w; } near(stretch(x), a / b, 1e-9);
-    const th = new Array(LINKS).fill(0); let s = 0, n = 0; for (let i = 0; i < 24000; i++) { jiggle(th, x, 1, .01); if (i > 1000 && i % 10 === 0) { s += th.reduce((u, v) => u + Math.cos(v), 0) / LINKS; n++; } } near(s / n, stretch(x), .02, `x=${x}`);
+    const th = new Array(LINKS).fill(0); let s = 0, n = 0; for (let i = 0; i < 72000; i++) { jiggle(th, x, 1, .01); if (i > 1000 && i % 10 === 0) { s += th.reduce((u, v) => u + Math.cos(v), 0) / LINKS; n++; } } near(s / n, stretch(x), .02, `x=${x}`);
   }
 });
 test('thermo: the free energy is lowest at x = tanh(fa/kT)', () => {

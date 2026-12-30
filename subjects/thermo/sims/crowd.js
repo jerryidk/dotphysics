@@ -23,7 +23,10 @@ export default class Crowd extends Sim {
     kind: { type: 'range', label: 'Kind of particle', min: 0, max: 2, step: 1, fmt: v => KINDS[v] },
   };
   init() { this.t = 0; this.fill(); }
-  fill() { this.n = new Array(60).fill(0); if (this.p.kind === 2) for (let i = 0; i < N; i++) this.n[i] = 1; else this.n[0] = N; this.run(30000); this.low = this.n[0]; this.E = energy(this.n); }
+  fill() { this.n = new Array(60).fill(0); if (this.p.kind === 2) for (let i = 0; i < N; i++) this.n[i] = 1; else this.n[0] = N; this.run(30000);
+    // Start the readouts at the average. A single moment can be far from it.
+    this.low = this.E = 0; for (let k = 0; k < 60; k++) { this.run(500); this.low += this.n[0] / 60; this.E += energy(this.n) / 60; }
+  }
   changed(c) { if (c.kind) this.fill(); }
   run(k) { for (let i = 0; i < k; i++) hop(this.n, this.p.kind, this.p.T); }
   step(dt) {

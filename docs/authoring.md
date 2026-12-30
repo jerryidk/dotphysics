@@ -62,7 +62,7 @@ Every step has `t`, `title`, and may have `text`, `set` (changes the simulation)
 
 Extend `Sim` from `js/core/sim.js`: `static defaults`, `static controls` (`range`, `toggle` or `action`), `draw(ctx, w, h)`, `metrics()`, `readout()`, and when needed `init`, `changed`, `step(dt)`, `act(key)`, `begin(controls)`, `busy`, `warm()`, `drag(x, y, w, h, start)`.
 
-- Compute real physics and export the pure functions, so that `test/` can compare them with a known result.
+- Compute real physics and export the pure functions, so that `test/` can compare them with a known result. Start each test file with `import './seed.js'`, which makes `Math.random` repeatable.
 - Draw flat, in `INK` and `PALE` on the lesson's colour. Leave `headroom(h)` clear at the top. It must read at 390×230 and at 730×730.
 - Dot, the ball with eyes, plays the lead where it makes sense. Use the `dot()` helper. The text never uses that name.
 - Say what is simplified, in the lesson or on the label.
