@@ -119,7 +119,7 @@ async function pages(s, [w, h, tag], dark) {
     const d = new Date(), k = n => { const x = new Date(d); x.setDate(d.getDate() - n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
     localStorage.setItem('dotphysics.v1', JSON.stringify({ v: 2, done: Object.fromEntries(keys.map(x => [x, k(1)])), days: { [k(1)]: 24, [k(2)]: 24 }, cards: { [day]: { box: 0, due: k(0) } }, sound: true }));
   }, s.lessons.slice(0, half).flatMap((l, i) => (i === half - 1 ? [l.key] : [l.key, `${l.key}:math`])), Object.keys(s.questions)[0]);
-  for (const v of ['learn', 'lab', ...(s.challenges.length ? ['challenges'] : []), 'notes', 'review', `bench-${s.id}-${s.lessons[0].id}`]) {
+  for (const v of ['learn', 'lab', ...(s.challenges.length ? ['challenges'] : []), 'notes', 'about', 'review', `bench-${s.id}-${s.lessons[0].id}`]) {
     await t.go(`#${v.includes('-') ? v : `${v}-${s.id}`}`); await sleep(900); await t.wide(`${name} ${v}`); await t.shot(`${name}-${v.split('-')[0]}`);
     if (v === 'learn' || v === 'notes') { await t.run(() => scrollTo(0, 620)); await sleep(150); await t.shot(`${name}-${v}-2`); }
   }

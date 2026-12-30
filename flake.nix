@@ -28,7 +28,7 @@
           postPatch = "mkdir -p vendor && cp -r ${katex pkgs} vendor/katex";
           doCheck = true;
           checkPhase = "node --test test/*.test.js";
-          installPhase = "mkdir -p $out && cp -r index.html package.json css js subjects vendor $out/";
+          installPhase = "mkdir -p $out && cp -r index.html css js subjects vendor $out/ && rm -f $out/subjects/*/outline.md $out/subjects/*/challenges/attacks.js";
         };
       });
 

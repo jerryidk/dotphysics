@@ -6,6 +6,7 @@ import { loadMath, rich, settle, tex, useGlossary } from './core/math.js';
 import { runPlayer, sources } from './core/player.js';
 import { board, runChallenge } from './challenge.js';
 import { LEVELS, suggest } from './core/ctf.js';
+import { about, siteFooter } from './core/site.js';
 
 const root = document.getElementById('app');
 let leave = null, subject, turn = 0;
@@ -26,7 +27,7 @@ const shell = (tab, body) => {
   return `<header class="top"><a class="logo" href="#learn-${subject.id}">${dotSvg('happy')}<span>Dotphysics</span></a>
     <nav>${tabs.map(([k, n]) => `<a href="#${k}-${subject.id}" ${k === tab ? 'aria-current="page"' : ''}>${icon(k)}<span>${n}</span></a>`).join('')}</nav>
     <p class="streak ${store.today ? 'lit' : ''}" title="${store.today ? 'You have learned today' : 'Learn something today to keep it going'}">${icon('flame')}<b>${store.streak}</b><span class="sr">day streak</span></p></header>
-    ${SUBJECTS.length > 1 ? `<div class="subjects" role="navigation" aria-label="Subjects">${SUBJECTS.map(s => `<a href="#${tab}-${s.id}" style="--c:${s.color}" ${s.id === subject.id ? 'aria-current="true"' : ''}>${s.title}</a>`).join('')}</div>` : ''}${body}`;
+    ${SUBJECTS.length > 1 ? `<div class="subjects" role="navigation" aria-label="Subjects">${SUBJECTS.map(s => `<a href="#${tab === 'about' ? 'learn' : tab}-${s.id}" style="--c:${s.color}" ${s.id === subject.id ? 'aria-current="true"' : ''}>${s.title}</a>`).join('')}</div>` : ''}${body}${siteFooter()}`;
 };
 
 function learn() {
@@ -120,6 +121,7 @@ async function route() {
   else if (view === 'review' && store.due(s).length) { leave = runPlayer(root, { review: store.due(s).slice(0, 6).map(k => s.questions[k]), subject }); title = 'Review'; }
   else if (view === 'challenge' && s.challenges.some(c => c.id === lid)) { const c = s.challenges.find(x => x.id === lid); leave = runChallenge(root, c); title = c.title; }
   else if (view.startsWith('challenge') && s.challenges.length) { root.innerHTML = shell('challenges', board(s)); title = 'Challenges'; }
+  else if (view === 'about') { root.innerHTML = shell('about', about()); title = 'About'; }
   else if (view === 'lab') lab();
   else if (view === 'notes') notes();
   else leave = learn();

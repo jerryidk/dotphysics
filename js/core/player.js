@@ -3,6 +3,7 @@ import { GOAL, store } from './store.js';
 import { dotSvg, icon } from './art.js';
 import { closeGloss, rich, settle, tex, useHere } from './math.js';
 import { play as sound } from './sound.js';
+import { out, report } from './site.js';
 import { STEPS } from '../steps/index.js';
 
 const PRAISE = ['Right.', 'Exactly.', 'You’ve got it.', 'Yes.'];
@@ -105,6 +106,7 @@ export function runPlayer(root, { lesson, part = 'play', review, subject, next: 
         <dl class="tally"><div><dt>Earned</dt><dd>${xp} XP</dd></div><div><dt>Right first time</dt><dd>${first} of ${asked}</dd></div><div><dt>Streak</dt><dd>${s} ${s === 1 ? 'day' : 'days'}</dd></div></dl>
         ${hit ? `<p><b>That’s today’s goal.</b> ${s > before ? 'Come back tomorrow to keep the streak going.' : ''}</p>` : ''}
         <div class="acts">${go && !review ? `<a class="btn" href="${go.href}">Next: ${go.title}</a>` : ''}<a class="btn ${go && !review ? 'soft' : ''}" href="#learn-${subject.id}">${go && !review ? 'Done for now' : 'Back to the path'}</a></div>
+        ${review ? '' : `<p class="report">${out(report(`${subject.title}, ${lesson.title}, ${part === 'math' ? 'maths' : 'play'}`), 'Something wrong or unclear? Tell us')}</p>`}
       </div></main>`;
     settle(root); root.firstElementChild.focus({ preventScroll: true });
     burst(root.querySelector('canvas'));

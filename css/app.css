@@ -169,3 +169,6 @@ blockquote { margin: 0 0 22px; padding: 22px 24px; border-radius: 20px; backgrou
   .opt { min-height: 52px; padding: 9px 14px } .opt kbd { display: none }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } }
+footer.site { max-width: 1160px; margin: auto; padding: 24px max(3vw, 16px) 40px; display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; color: var(--mute); font-size: 15px } footer.site p { display: flex; gap: 20px } footer.site a, .report a, .about p > a:not(.btn) { text-decoration: underline; text-underline-offset: 3px } footer.site a:hover { color: var(--ink) }
+.about > p, .about section p { max-width: 62ch } .about section { margin-top: 36px; display: grid; gap: 12px } .about .acts { justify-content: flex-start } .report { font-size: 15px }
+@media (max-width: 760px) { footer.site { padding-bottom: 110px } .home, .page { padding-bottom: 24px } }
